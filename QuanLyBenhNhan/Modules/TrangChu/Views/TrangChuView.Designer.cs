@@ -1,4 +1,6 @@
-﻿namespace QuanLyBenhNhan.Modules.TrangChu.Views
+﻿using QuanLyBenhNhan.Common;
+
+namespace QuanLyBenhNhan.Modules.TrangChu.Views
 {
     partial class TrangChuView
     {
@@ -28,108 +30,125 @@
         /// </summary>
         private void InitializeComponent()
         {
+            panelHeader = new Panel();
+            labelXinChao = new Label();
+            labelTieuDe = new Label();
+            panelSidebar = new Panel();
             buttonQuanLyVaiTro = new Button();
-            panel1 = new Panel();
-            flowLayoutPanel1 = new FlowLayoutPanel();
-            panel2 = new Panel();
             buttonQuanLyNguoiDung = new Button();
-            panel3 = new Panel();
-            panel1.SuspendLayout();
-            panel2.SuspendLayout();
+            panelNoiDung = new Panel();
+            panelHeader.SuspendLayout();
+            panelSidebar.SuspendLayout();
             SuspendLayout();
+            // 
+            // panelHeader
+            // 
+            panelHeader.BackColor = Color.FromArgb(255, 255, 192);
+            panelHeader.Controls.Add(labelXinChao);
+            panelHeader.Controls.Add(labelTieuDe);
+            panelHeader.Dock = DockStyle.Top;
+            panelHeader.Location = new Point(0, 0);
+            panelHeader.Name = "panelHeader";
+            panelHeader.Size = new Size(1000, 64);
+            panelHeader.TabIndex = 0;
+            // 
+            // labelXinChao
+            // 
+            labelXinChao.AutoSize = true;
+            labelXinChao.Font = new Font("Segoe UI", 13.8F, FontStyle.Italic, GraphicsUnit.Point, 0);
+            labelXinChao.Location = new Point(629, 20);
+            labelXinChao.Name = "labelXinChao";
+            labelXinChao.Size = new Size(266, 31);
+            labelXinChao.TabIndex = 1;
+            labelXinChao.Text = "Xin chào, Tên người dùng";
+            // 
+            // labelTieuDe
+            // 
+            labelTieuDe.AutoSize = true;
+            labelTieuDe.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            labelTieuDe.ForeColor = Color.FromArgb(19, 78, 74);
+            labelTieuDe.Location = new Point(20, 16);
+            labelTieuDe.Name = "labelTieuDe";
+            labelTieuDe.Size = new Size(401, 32);
+            labelTieuDe.TabIndex = 0;
+            labelTieuDe.Text = "HỆ THỐNG QUẢN LÝ BỆNH NHÂN";
+            // 
+            // panelSidebar
+            // 
+            panelSidebar.BackColor = Color.FromArgb(19, 78, 74);
+            panelSidebar.Controls.Add(buttonQuanLyVaiTro);
+            panelSidebar.Controls.Add(buttonQuanLyNguoiDung);
+            panelSidebar.Dock = DockStyle.Left;
+            panelSidebar.Location = new Point(0, 64);
+            panelSidebar.Name = "panelSidebar";
+            panelSidebar.Size = new Size(190, 536);
+            panelSidebar.TabIndex = 1;
             // 
             // buttonQuanLyVaiTro
             // 
             buttonQuanLyVaiTro.BackColor = Color.Transparent;
             buttonQuanLyVaiTro.FlatStyle = FlatStyle.Flat;
             buttonQuanLyVaiTro.ForeColor = SystemColors.Control;
-            buttonQuanLyVaiTro.Location = new Point(0, 48);
+            buttonQuanLyVaiTro.Location = new Point(0, 60);
             buttonQuanLyVaiTro.Name = "buttonQuanLyVaiTro";
             buttonQuanLyVaiTro.Padding = new Padding(16, 0, 0, 0);
-            buttonQuanLyVaiTro.Size = new Size(174, 42);
-            buttonQuanLyVaiTro.TabIndex = 1;
+            buttonQuanLyVaiTro.Size = new Size(190, 42);
+            buttonQuanLyVaiTro.TabIndex = 2;
             buttonQuanLyVaiTro.Text = "Quản lý vai trò";
             buttonQuanLyVaiTro.TextAlign = ContentAlignment.MiddleLeft;
             buttonQuanLyVaiTro.UseVisualStyleBackColor = false;
-            buttonQuanLyVaiTro.Click += button1_Click;
-            // 
-            // panel1
-            // 
-            panel1.BackColor = Color.FromArgb(255, 255, 192);
-            panel1.Controls.Add(flowLayoutPanel1);
-            panel1.Dock = DockStyle.Top;
-            panel1.Location = new Point(0, 0);
-            panel1.Name = "panel1";
-            panel1.Size = new Size(937, 61);
-            panel1.TabIndex = 1;
-            panel1.Paint += panel1_Paint;
-            // 
-            // flowLayoutPanel1
-            // 
-            flowLayoutPanel1.BackColor = SystemColors.AppWorkspace;
-            flowLayoutPanel1.Location = new Point(0, 73);
-            flowLayoutPanel1.Name = "flowLayoutPanel1";
-            flowLayoutPanel1.Size = new Size(174, 505);
-            flowLayoutPanel1.TabIndex = 2;
-            flowLayoutPanel1.Paint += flowLayoutPanel1_Paint_1;
-            // 
-            // panel2
-            // 
-            panel2.BackColor = Color.FromArgb(19, 78, 74);
-            panel2.Controls.Add(buttonQuanLyNguoiDung);
-            panel2.Controls.Add(buttonQuanLyVaiTro);
-            panel2.Dock = DockStyle.Left;
-            panel2.Location = new Point(0, 61);
-            panel2.Name = "panel2";
-            panel2.Size = new Size(174, 399);
-            panel2.TabIndex = 3;
+            buttonQuanLyVaiTro.Click += buttonQuanLyVaiTro_Click;
             // 
             // buttonQuanLyNguoiDung
             // 
             buttonQuanLyNguoiDung.BackColor = Color.Transparent;
             buttonQuanLyNguoiDung.FlatStyle = FlatStyle.Flat;
             buttonQuanLyNguoiDung.ForeColor = SystemColors.Control;
-            buttonQuanLyNguoiDung.Location = new Point(0, 0);
+            buttonQuanLyNguoiDung.Location = new Point(0, 12);
             buttonQuanLyNguoiDung.Name = "buttonQuanLyNguoiDung";
             buttonQuanLyNguoiDung.Padding = new Padding(16, 0, 0, 0);
-            buttonQuanLyNguoiDung.Size = new Size(174, 42);
-            buttonQuanLyNguoiDung.TabIndex = 2;
+            buttonQuanLyNguoiDung.Size = new Size(190, 42);
+            buttonQuanLyNguoiDung.TabIndex = 1;
             buttonQuanLyNguoiDung.Text = "Quản lý người dùng";
             buttonQuanLyNguoiDung.TextAlign = ContentAlignment.MiddleLeft;
             buttonQuanLyNguoiDung.UseVisualStyleBackColor = false;
+            buttonQuanLyNguoiDung.Click += buttonQuanLyNguoiDung_Click;
             // 
-            // panel3
+            // panelNoiDung
             // 
-            panel3.BackColor = Color.LightGray;
-            panel3.Dock = DockStyle.Fill;
-            panel3.Location = new Point(174, 61);
-            panel3.Name = "panel3";
-            panel3.Size = new Size(763, 399);
-            panel3.TabIndex = 4;
-            panel3.Paint += panel3_Paint;
+            panelNoiDung.BackColor = Color.FromArgb(240, 240, 240);
+            panelNoiDung.Dock = DockStyle.Fill;
+            panelNoiDung.Location = new Point(190, 64);
+            panelNoiDung.Name = "panelNoiDung";
+            panelNoiDung.Size = new Size(810, 536);
+            panelNoiDung.TabIndex = 2;
             // 
             // TrangChuView
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(937, 460);
-            Controls.Add(panel3);
-            Controls.Add(panel2);
-            Controls.Add(panel1);
+            ClientSize = new Size(1000, 600);
+            Controls.Add(panelNoiDung);
+            Controls.Add(panelSidebar);
+            Controls.Add(panelHeader);
+            MinimumSize = new Size(900, 550);
             Name = "TrangChuView";
-            Text = "TrangChuView";
-            Load += TrangChuView_Load;
-            panel1.ResumeLayout(false);
-            panel2.ResumeLayout(false);
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Hệ thống quản lý bệnh nhân";
+            panelHeader.ResumeLayout(false);
+            panelHeader.PerformLayout();
+            panelSidebar.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
+
+        private Panel panelHeader;
+        private Label labelTieuDe;
+        private Panel panelSidebar;
         private Button buttonQuanLyVaiTro;
-        private Panel panel1;
-        private FlowLayoutPanel flowLayoutPanel1;
-        private Panel panel2;
-        private Panel panel3;
         private Button buttonQuanLyNguoiDung;
+        private Panel panelNoiDung;
+        private Label labelXinChao;
     }
 }

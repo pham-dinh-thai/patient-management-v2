@@ -1,0 +1,46 @@
+﻿using QuanLyBenhNhan.Common;
+using QuanLyBenhNhan.Modules.NguoiDung;
+using QuanLyBenhNhan.Modules.XacThucNguoiDung.Dtos;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace QuanLyBenhNhan.Modules.XacThucNguoiDung
+{
+    internal class XacThucNguoiDungService
+    {
+        private readonly XacThucNguoiDungRepository _xacThucNguoiDungRepository;
+
+        public XacThucNguoiDungService(XacThucNguoiDungRepository xacThucNguoiDungRepository)
+        {
+            _xacThucNguoiDungRepository = xacThucNguoiDungRepository;
+        }
+
+        public void Login(LoginDto dto)
+        {
+            NguoiDungModel? nguoiDungModel = _xacThucNguoiDungRepository.GetByTenDangNhap(dto.TenDangNhap);
+
+            if (nguoiDungModel is null)
+            {
+                throw new ArgumentException("Tên đăng nhập hoặc mật khẩu không đúng");
+            }
+
+            if (nguoiDungModel.DaXoa == true)
+            {
+                throw new ArgumentException("Người dùng đã bị xoá");
+            }
+
+            if (!Sha256PasswordHasher.Verify(dto.MatKhau, nguoiDungModel.MatKhau))
+            {
+                throw new ArgumentException("Tên đăng nhập hoặc mật khẩu không đúng");
+            }
+
+            LoginSession.Current.Open(nguoiDungModel);
+        }
+
+        public void Logout()
+        {
+            LoginSession.Current.Close();
+        }
+    }
+}

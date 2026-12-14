@@ -18,7 +18,7 @@ namespace QuanLyBenhNhan.Modules.PhanQuyenNguoiDung.Views
 
             _vaiTroModel = vaiTroModel;
 
-            textMaVaiTro.Text = _vaiTroModel.MaVaiTro;
+            textMaVaiTro.Text = _vaiTroModel.MaVaiTro.ToString();
             textTenVaiTro.Text = _vaiTroModel.TenVaiTro;
         }
 
@@ -31,7 +31,7 @@ namespace QuanLyBenhNhan.Modules.PhanQuyenNguoiDung.Views
         {
             try
             {
-                _vaiTroController.Update(new Dtos.UpdateVaiTroDto(textMaVaiTro.Text, textTenVaiTro.Text));
+                _vaiTroController.Update(new Dtos.UpdateVaiTroDto(int.Parse(textMaVaiTro.Text), textTenVaiTro.Text));
 
                 DialogResult = DialogResult.OK;
             } catch (ArgumentException ex)

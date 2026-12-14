@@ -12,12 +12,13 @@ namespace QuanLyBenhNhan.Modules.NguoiDung
         public string MatKhau { get; }
         public string Email { get; }
         public bool DaXoa { get; }
+        public DateTime? DaXoaVaoThoiDiem { get; }
         public bool DoiMatKhauLanDauSauKhiDangNhap { get; }
         public int MaVaiTro { get; }
         public DateTime NgayTao { get; }
         public DateTime? NgaySua { get; }
 
-        public NguoiDungModel(int maNguoiDung, string hoTenNguoiDung, string tenDangNhap, string matKhau, string email, bool daXoa, bool doiMatKhauLanDauSauKhiDangNhap, int maVaiTro, DateTime ngayTao, DateTime? ngaySua = null)
+        public NguoiDungModel(int maNguoiDung, string hoTenNguoiDung, string tenDangNhap, string matKhau, string email, bool daXoa, DateTime? daXoaVaoThoiDiem, bool doiMatKhauLanDauSauKhiDangNhap, int maVaiTro, DateTime ngayTao, DateTime? ngaySua = null)
         {
             MaNguoiDung = maNguoiDung;
             HoTenNguoiDung = hoTenNguoiDung;
@@ -25,6 +26,7 @@ namespace QuanLyBenhNhan.Modules.NguoiDung
             MatKhau = matKhau;
             Email = email;
             DaXoa = daXoa;
+            DaXoaVaoThoiDiem = daXoaVaoThoiDiem;
             DoiMatKhauLanDauSauKhiDangNhap = doiMatKhauLanDauSauKhiDangNhap;
             MaVaiTro = maVaiTro;
             NgayTao = ngayTao;

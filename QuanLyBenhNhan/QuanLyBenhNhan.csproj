@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Common\" />
+    <Folder Include="Modules\NhatKyHoatDong\Views\" />
     <Folder Include="sql\" />
   </ItemGroup>
 

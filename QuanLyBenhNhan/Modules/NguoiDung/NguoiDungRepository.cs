@@ -89,37 +89,78 @@ namespace QuanLyBenhNhan.Modules.NguoiDung
             sqlCommand.ExecuteNonQuery();
         }
 
-        public int Delete(int maNguoiDung)
+        public void Update(UpdateNguoiDungDto dto)
         {
+            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(dto.MaNguoiDung);
+
+            if (nguoiDungModel is null)
+            {
+                throw new ArgumentException($"Người dùng {dto.MaNguoiDung} không tồn tại");
+            }
+
             using SqlConnection conn = _databaseConnection.GetConnection();
 
             conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
-            UPDATE NguoiDung
-            SET DaXoa = 1
-            WHERE MaNguoiDung = @MaNguoiDung
-            """,
+                UPDATE NguoiDung
+                SET HoTenNguoiDung = @HoTenNguoiDung,
+                    Email = @Email,
+                    MaVaiTro = @MaVaiTro,
+                    NgaySua = SYSDATETIME()
+                WHERE MaNguoiDung = @MaNguoiDung
+                """,
                 conn
             );
 
-            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = maNguoiDung;
+            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = nguoiDungModel.MaNguoiDung;
+            sqlCommand.Parameters.Add("@HoTenNguoiDung", System.Data.SqlDbType.NVarChar).Value = dto.HoTenNguoiDung;
+            sqlCommand.Parameters.Add("@Email", System.Data.SqlDbType.NVarChar).Value = dto.Email;
+            sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = dto.MaVaiTro;
 
-            int rows = sqlCommand.ExecuteNonQuery();
+            sqlCommand.ExecuteNonQuery();
+        }
 
-            return rows;
+        public void Delete(int maNguoiDung)
+        {
+            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(maNguoiDung);
+
+            if (nguoiDungModel is null)
+            {
+                throw new ArgumentException($"Người dùng {maNguoiDung} không tồn tại");
+            }
+
+            using SqlConnection conn = _databaseConnection.GetConnection();
+
+            conn.Open();
+
+            using SqlCommand sqlCommand = new SqlCommand(
+                """
+                UPDATE NguoiDung
+                SET DaXoa = 1,
+                    DaXoaVaoThoiDiem = SYSDATETIME(),
+                    NgaySua = SYSDATETIME()
+                WHERE MaNguoiDung = @MaNguoiDung
+                """,
+                conn
+            );
+
+            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = nguoiDungModel.MaNguoiDung;
+
+            sqlCommand.ExecuteNonQuery();
         }
 
         private NguoiDungModel Map(SqlDataReader reader)
         {
             return new NguoiDungModel(
                 reader.GetInt32(reader.GetOrdinal("MaNguoiDung")),
-                reader.GetString(reader.GetOrdinal("TenNguoiDung")),
+                reader.GetString(reader.GetOrdinal("HoTenNguoiDung")),
                 reader.GetString(reader.GetOrdinal("TenDangNhap")),
                 reader.GetString(reader.GetOrdinal("MatKhau")),
                 reader.GetString(reader.GetOrdinal("Email")),
                 reader.GetBoolean(reader.GetOrdinal("DaXoa")),
+                reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem")) ? null : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
                 reader.GetBoolean(reader.GetOrdinal("DoiMatKhauLanDauSauKhiDangNhap")),
                 reader.GetInt32(reader.GetOrdinal("MaVaiTro")),
                 reader.GetDateTime(reader.GetOrdinal("NgayTao")),

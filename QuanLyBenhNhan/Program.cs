@@ -1,5 +1,6 @@
 
 
+using QuanLyBenhNhan.Common;
 using QuanLyBenhNhan.Modules.TrangChu.Views;
 using QuanLyBenhNhan.Modules.XacThucNguoiDung.Views;
 
@@ -17,9 +18,12 @@ namespace QuanLyBenhNhan
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 
-            using (var login = new DangNhapView())
+            using (var login = new DangNhapForm())
             {
-                if (login.ShowDialog() != DialogResult.OK) return;
+                if (login.ShowDialog() != DialogResult.OK)
+                {
+                    return;
+                }
             }
 
             Application.Run(new TrangChuView());
