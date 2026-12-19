@@ -9,6 +9,25 @@
 > - Phân quyền theo vai trò qua `Quyen` + `VaiTroQuyen`.
 > - Làm **MVP chạy end-to-end trước**, sau đó mở rộng.
 > - **Báo cáo/mẫu in dùng SAP Crystal Reports**, chạy trong Client .NET Framework 4.8 (x64).
+> - Cấu trúc code hiện tại (local): [`docs/cau-truc-source.md`](cau-truc-source.md).
+
+---
+
+## 0. Cấu trúc source hiện tại (đang code)
+
+```text
+QuanLyBenhNhan/
+├─ src/App/        ← Common, Database, Modules/<Module> (Model + Dtos + Repository + Service + Controller)
+├─ src/Winforms/   ← Modules/<Module>/ chứa trực tiếp Form/UserControl, không có Views/
+├─ sql/
+├─ bin/, obj/
+└─ QuanLyBenhNhan.csproj
+```
+
+Namespace hiện tại: `QuanLyBenhNhan.App.*` (logic) và `QuanLyBenhNhan.Winforms.*` (view).
+Chi tiết cây thư mục và quy ước xem [`docs/cau-truc-source.md`](cau-truc-source.md).
+
+Phần `## 1` dưới đây là **cấu trúc đích sau Phase 1** (Client/Server/Shared), giữ nguyên sơ đồ triển khai 3 tầng.
 
 ---
 

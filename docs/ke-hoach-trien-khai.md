@@ -90,6 +90,12 @@ code cần triển khai tiếp theo đúng thứ tự phụ thuộc.
 - Ưu tiên **MVP chạy được end-to-end** trước, sau đó mở rộng đủ 18 UC.
 - Cập nhật docs/báo cáo song song với code để tránh lệch lần nữa.
 
+### Cấu trúc source hiện tại
+
+Code đang nằm trong một project đơn với `src/App` (logic) và `src/Winforms` (view).
+Chi tiết cây thư mục, namespace và quy ước xem [`docs/cau-truc-source.md`](cau-truc-source.md).
+Đây là trạng thái phát triển local; không làm thay đổi sơ đồ triển khai 3 tầng sẽ tách ở Phase 1.
+
 ### Tổng quan các phase
 
 | Phase | Nội dung | Ước lượng | Phụ thuộc |

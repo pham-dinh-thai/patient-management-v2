@@ -1,0 +1,16 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
+{
+    internal class NhatKyHoatDongController
+    {
+        readonly NhatKyHoatDongService _nhatKyHoatDongService;
+
+        public NhatKyHoatDongController(NhatKyHoatDongService nhatKyHoatDongService)
+        {
+            _nhatKyHoatDongService = nhatKyHoatDongService;
+        }
+    }
+}
