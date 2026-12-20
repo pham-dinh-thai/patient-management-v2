@@ -62,6 +62,7 @@
             buttonTimKiem.TabIndex = 2;
             buttonTimKiem.Text = "Tìm kiếm";
             buttonTimKiem.UseVisualStyleBackColor = true;
+            buttonTimKiem.Click += buttonTimKiem_Click;
             // 
             // labelTieuDe
             // 
@@ -93,7 +94,7 @@
             textTimKiem.Font = new Font("Segoe UI", 10F);
             textTimKiem.Location = new Point(16, 52);
             textTimKiem.Name = "textTimKiem";
-            textTimKiem.PlaceholderText = "Nhập tên, mã người dùng";
+            textTimKiem.PlaceholderText = "Nhập mã, hành động, tác nhân, đối tượng bị tác động";
             textTimKiem.Size = new Size(300, 30);
             textTimKiem.TabIndex = 1;
             // 

@@ -14,9 +14,9 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
             _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
         }
 
-        public List<NhatKyHoatDongModel> GetAll()
+        public List<NhatKyHoatDongModel> GetAll(string? tuKhoa)
         {
-            return _nhatKyHoatDongRepository.GetAll();
+            return _nhatKyHoatDongRepository.GetAll(tuKhoa);
         }
 
         public void Create(CreateNhatKyHoatDongDto dto)

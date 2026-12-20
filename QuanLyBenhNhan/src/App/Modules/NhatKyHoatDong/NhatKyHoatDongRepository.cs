@@ -16,18 +16,45 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
             _databaseConnection = databaseConnection;
         }
 
-        public List<NhatKyHoatDongModel> GetAll()
+        public List<NhatKyHoatDongModel> GetAll(string? tuKhoa)
         {
             using SqlConnection conn = _databaseConnection.GetConnection();
 
             conn.Open();
 
-            using SqlCommand sqlCommand = new SqlCommand(
+            string search = "";
+
+            if (!string.IsNullOrEmpty(tuKhoa))
+            {
+                search +=
+                    """
+                    WHERE CAST(MaNhatKy AS NVARCHAR) LIKE @TuKhoa
+                    OR HanhDong LIKE @TuKhoa
+                    OR TacNhan LIKE @TuKhoa
+                    OR DoiTuongBiTacDong LIKE @TuKhoa
+                    OR METADATA LIKE @TuKhoa
+                    OR DiaChiIp LIKE @TuKhoa
+                    """;
+            }
+
+            string orderBy =
                 """
+                ORDER BY ThoiDiemXayRa DESC
+                """;
+
+            using SqlCommand sqlCommand = new SqlCommand(
+                $"""
                 SELECT * FROM NhatKyHoatDong
+                {search}
+                {orderBy}
                 """,
                 conn
             );
+
+            if (!string.IsNullOrEmpty(tuKhoa))
+            {
+                sqlCommand.Parameters.Add("@TuKhoa", System.Data.SqlDbType.NVarChar).Value = $"%{tuKhoa}%";
+            }
 
             using SqlDataReader reader = sqlCommand.ExecuteReader();
 

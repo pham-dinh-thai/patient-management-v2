@@ -14,11 +14,11 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
             _nhatKyHoatDongService = nhatKyHoatDongService;
         }
 
-        public List<NhatKyHoatDongModel> GetAll()
+        public List<NhatKyHoatDongModel> GetAll(string? tuKhoa)
         {
             PermissionChecker.EnsureQuanTri();
 
-            return _nhatKyHoatDongService.GetAll();
+            return _nhatKyHoatDongService.GetAll(tuKhoa);
         }
     }
 }

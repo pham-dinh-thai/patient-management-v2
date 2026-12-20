@@ -41,17 +41,22 @@ namespace QuanLyBenhNhan.src.Winforms.Modules.NhatKyHoatDong
                 return;
             }
 
-            LoadData();
+            LoadData(null);
         }
 
-        private void LoadData()
+        private void LoadData(string? tuKhoa)
         {
-            dataGridViewNhatKy.DataSource = _nhatKyHoatDongController.GetAll();
+            dataGridViewNhatKy.DataSource = _nhatKyHoatDongController.GetAll(tuKhoa);
         }
 
         private void panelButtons_Paint(object sender, PaintEventArgs e)
         {
 
+        }
+
+        private void buttonTimKiem_Click(object sender, EventArgs e)
+        {
+            LoadData(textTimKiem.Text.Trim());
         }
     }
 }
