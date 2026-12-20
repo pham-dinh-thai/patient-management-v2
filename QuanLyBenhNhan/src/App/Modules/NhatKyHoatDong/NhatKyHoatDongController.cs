@@ -1,3 +1,4 @@
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,6 +16,8 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 
         public List<NhatKyHoatDongModel> GetAll()
         {
+            PermissionChecker.EnsureQuanTri();
+
             return _nhatKyHoatDongService.GetAll();
         }
     }
