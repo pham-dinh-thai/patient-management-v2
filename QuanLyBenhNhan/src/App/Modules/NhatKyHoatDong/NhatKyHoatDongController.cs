@@ -12,5 +12,10 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
         {
             _nhatKyHoatDongService = nhatKyHoatDongService;
         }
+
+        public List<NhatKyHoatDongModel> GetAll()
+        {
+            return _nhatKyHoatDongService.GetAll();
+        }
     }
 }

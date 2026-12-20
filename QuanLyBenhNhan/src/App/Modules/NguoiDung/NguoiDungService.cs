@@ -1,4 +1,8 @@
+using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.src.App.Common;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Net.Mail;
@@ -9,10 +13,15 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
     internal class NguoiDungService
     {
         readonly NguoiDungRepository _nguoiDungRepository;
+        readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
 
-        public NguoiDungService(NguoiDungRepository nguoiDungRepository)
+        public NguoiDungService(
+            NguoiDungRepository nguoiDungRepository,
+            NhatKyHoatDongRepository nhatKyHoatDongRepository
+        )
         {
             _nguoiDungRepository = nguoiDungRepository;
+            _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
         }
 
         public List<NguoiDungModel> GetAll(string? tuKhoa = null)
@@ -28,28 +37,55 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
 
         public void Create(CreateNguoiDungDto dto)
         {
-            _nguoiDungRepository.Create(new CreateNguoiDungDto(
+            DateTime ngayTao =  _nguoiDungRepository.Create(new CreateNguoiDungDto(
                 RequireText(dto.HoTenNguoiDung, "Họ tên người dùng"),
                 RequireText(dto.TenDangNhap, "Tên đăng nhập"),
                 RequirePassword(dto.MatKhau),
                 RequireEmail(dto.Email),
                 RequireMaVaiTro(dto.MaVaiTro)
             ));
+
+            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto(
+                ngayTao,
+                "Thêm người dùng",
+                LoginSession.Current.MaNguoiDung != 0 ? $"{LoginSession.Current.MaNguoiDung}" : "Hệ thống", 
+                "NguoiDung",
+                null,
+                NetworkHelper.GetLocalIp()
+            ));
         }
 
         public void Update(UpdateNguoiDungDto dto)
         {
-            _nguoiDungRepository.Update(new UpdateNguoiDungDto(
+            DateTime ngaySua = _nguoiDungRepository.Update(new UpdateNguoiDungDto(
                 dto.MaNguoiDung,
                 RequireText(dto.HoTenNguoiDung, "Họ tên người dùng"),
                 RequireEmail(dto.Email),
                 RequireMaVaiTro(dto.MaVaiTro)
             ));
+
+            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto(
+                ngaySua,
+                "Sửa người dùng",
+                LoginSession.Current.MaNguoiDung != 0 ? $"{LoginSession.Current.MaNguoiDung}" : "Hệ thống",
+                "NguoiDung",
+                null,
+                NetworkHelper.GetLocalIp()
+            ));
         }
 
         public void Delete(int maNguoiDung)
         {
-            _nguoiDungRepository.Delete(maNguoiDung);
+            DateTime ngaySua = _nguoiDungRepository.Delete(maNguoiDung);
+
+            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto(
+                ngaySua,
+                "Sửa người dùng",
+                LoginSession.Current.MaNguoiDung != 0 ? $"{LoginSession.Current.MaNguoiDung}" : "Hệ thống",
+                "NguoiDung",
+                null,
+                NetworkHelper.GetLocalIp()
+            ));
         }
 
         private static string RequireText(string value, string fieldName)

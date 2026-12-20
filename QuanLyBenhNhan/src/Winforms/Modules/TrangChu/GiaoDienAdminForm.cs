@@ -5,6 +5,7 @@ using QuanLyBenhNhan.App.Modules.XacThucNguoiDung;
 using System;
 using System.Linq;
 using System.Windows.Forms;
+using QuanLyBenhNhan.src.Winforms.Modules.NhatKyHoatDong;
 
 namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
 {
@@ -36,6 +37,11 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
 
             trang.Dock = DockStyle.Fill;
             panelNoiDung.Controls.Add(trang);
+        }
+
+        private void buttonQuanLyNhatKyHoatDong_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyNhatKyHoatDongUserControl());
         }
     }
 }

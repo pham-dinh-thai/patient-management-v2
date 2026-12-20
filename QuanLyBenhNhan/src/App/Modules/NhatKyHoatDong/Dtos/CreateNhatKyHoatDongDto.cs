@@ -9,7 +9,7 @@ namespace QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos
         string HanhDong, 
         string TacNhan, 
         string DoiTuongBiTacDong, 
-        string Metadata, 
+        string? Metadata, 
         string DiaChiIp
     );
 }

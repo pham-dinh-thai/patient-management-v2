@@ -41,6 +41,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonQuanLyNguoiDung = new Button();
             buttonQuanLyVaiTro = new Button();
             panelNoiDung = new Panel();
+            buttonQuanLyNhatKyHoatDong = new Button();
             panelHeader.SuspendLayout();
             panelUserInfo.SuspendLayout();
             panelSidebar.SuspendLayout();
@@ -94,7 +95,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             // 
             labelXinChao.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             labelXinChao.AutoEllipsis = true;
-            labelXinChao.AutoSize = false;
             labelXinChao.Font = new Font("Segoe UI", 9.5F);
             labelXinChao.ForeColor = Color.FromArgb(60, 72, 70);
             labelXinChao.Location = new Point(8, 20);
@@ -108,7 +108,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             // 
             labelVaiTro.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             labelVaiTro.AutoEllipsis = true;
-            labelVaiTro.AutoSize = false;
             labelVaiTro.Font = new Font("Segoe UI", 9F);
             labelVaiTro.ForeColor = Color.FromArgb(110, 122, 120);
             labelVaiTro.Location = new Point(8, 46);
@@ -140,6 +139,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             // panelSidebar
             // 
             panelSidebar.BackColor = Color.FromArgb(19, 78, 74);
+            panelSidebar.Controls.Add(buttonQuanLyNhatKyHoatDong);
             panelSidebar.Controls.Add(labelTenVaiTro);
             panelSidebar.Controls.Add(sidebarLine);
             panelSidebar.Controls.Add(buttonQuanLyNguoiDung);
@@ -152,7 +152,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             // 
             // labelTenVaiTro
             // 
-            labelTenVaiTro.AutoSize = false;
             labelTenVaiTro.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             labelTenVaiTro.ForeColor = Color.White;
             labelTenVaiTro.Location = new Point(16, 18);
@@ -219,6 +218,26 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             panelNoiDung.Size = new Size(800, 512);
             panelNoiDung.TabIndex = 2;
             // 
+            // buttonQuanLyNhatKyHoatDong
+            // 
+            buttonQuanLyNhatKyHoatDong.BackColor = Color.Transparent;
+            buttonQuanLyNhatKyHoatDong.Cursor = Cursors.Hand;
+            buttonQuanLyNhatKyHoatDong.FlatAppearance.BorderSize = 0;
+            buttonQuanLyNhatKyHoatDong.FlatAppearance.MouseDownBackColor = Color.FromArgb(15, 62, 59);
+            buttonQuanLyNhatKyHoatDong.FlatAppearance.MouseOverBackColor = Color.FromArgb(27, 106, 100);
+            buttonQuanLyNhatKyHoatDong.FlatStyle = FlatStyle.Flat;
+            buttonQuanLyNhatKyHoatDong.Font = new Font("Segoe UI", 10F);
+            buttonQuanLyNhatKyHoatDong.ForeColor = Color.White;
+            buttonQuanLyNhatKyHoatDong.Location = new Point(0, 186);
+            buttonQuanLyNhatKyHoatDong.Name = "buttonQuanLyNhatKyHoatDong";
+            buttonQuanLyNhatKyHoatDong.Padding = new Padding(16, 0, 0, 0);
+            buttonQuanLyNhatKyHoatDong.Size = new Size(194, 68);
+            buttonQuanLyNhatKyHoatDong.TabIndex = 4;
+            buttonQuanLyNhatKyHoatDong.Text = "Lịch sử nhật ký hoạt động";
+            buttonQuanLyNhatKyHoatDong.TextAlign = ContentAlignment.MiddleLeft;
+            buttonQuanLyNhatKyHoatDong.UseVisualStyleBackColor = false;
+            buttonQuanLyNhatKyHoatDong.Click += buttonQuanLyNhatKyHoatDong_Click;
+            // 
             // GiaoDienAdminForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -229,8 +248,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             Controls.Add(panelSidebar);
             Controls.Add(panelHeader);
             Font = new Font("Segoe UI", 9F);
-            FormBorderStyle = FormBorderStyle.Sizable;
-            MaximizeBox = true;
             MinimumSize = new Size(1016, 639);
             Name = "GiaoDienAdminForm";
             StartPosition = FormStartPosition.CenterScreen;
@@ -257,5 +274,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private Button buttonQuanLyNguoiDung;
         private Button buttonQuanLyVaiTro;
         private Panel panelNoiDung;
+        private Button buttonQuanLyNhatKyHoatDong;
     }
 }

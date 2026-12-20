@@ -6,7 +6,7 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 {
     internal class NhatKyHoatDongModel
     {
-        public string? MaNhatKy { get; set; }
+        public int? MaNhatKy { get; set; }
         public DateTime? ThoiDiemXayRa { get; set; }
         public string? HanhDong { get; set; }
         public string? TacNhan { get; set; }

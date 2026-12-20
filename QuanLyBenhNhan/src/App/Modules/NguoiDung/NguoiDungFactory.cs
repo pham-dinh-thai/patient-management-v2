@@ -1,4 +1,5 @@
 using QuanLyBenhNhan.App.Database;
+using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
 
 namespace QuanLyBenhNhan.App.Modules.NguoiDung
 {
@@ -11,7 +12,7 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
 
         public static NguoiDungService CreateService()
         {
-            return new NguoiDungService(CreateRepository());
+            return new NguoiDungService(CreateRepository(), NhatKyHoatDongFactory.CreateRepository());
         }
 
         public static NguoiDungRepository CreateRepository()

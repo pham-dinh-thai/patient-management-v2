@@ -11,7 +11,7 @@ namespace QuanLyBenhNhan.App.Common
         {
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(plainText)));
         }
-
+        
         public static bool Verify(string plainText, string hashed)
         {
             return string.Equals(Hash(plainText), hashed, StringComparison.OrdinalIgnoreCase);

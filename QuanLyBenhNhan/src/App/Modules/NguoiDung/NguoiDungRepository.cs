@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -94,31 +95,38 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             return Map(reader);
         }
 
-        public void Create(CreateNguoiDungDto dto)
+        public DateTime Create(CreateNguoiDungDto dto)
         {
+            DateTime now = DateTime.UtcNow;
+
             using SqlConnection conn = _databaseConnection.GetConnection();
 
             conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
-                INSERT INTO NguoiDung(HoTenNguoiDung, TenDangNhap, MatKhau, Email, MaVaiTro)
-                VALUES (@HoTenNguoiDung, @TenDangNhap, @MatKhau, @Email, @MaVaiTro)
+                INSERT INTO NguoiDung(HoTenNguoiDung, TenDangNhap, MatKhau, Email, MaVaiTro, NgayTao)
+                VALUES (@HoTenNguoiDung, @TenDangNhap, @MatKhau, @Email, @MaVaiTro, @NgayTao)
                 """, 
                 conn
             );
 
             sqlCommand.Parameters.Add("@HoTenNguoiDung", System.Data.SqlDbType.NVarChar).Value = dto.HoTenNguoiDung;
             sqlCommand.Parameters.Add("@TenDangNhap", System.Data.SqlDbType.NVarChar).Value = dto.TenDangNhap;
-            sqlCommand.Parameters.Add("@MatKhau", System.Data.SqlDbType.NVarChar).Value = Sha256PasswordHasher.Hash(dto.MatKhau);
+            sqlCommand.Parameters.Add("@MatKhau", System.Data.SqlDbType.NVarChar).Value = BcryptPasswordHasher.Hash(dto.MatKhau);
             sqlCommand.Parameters.Add("@Email", System.Data.SqlDbType.NVarChar).Value = dto.Email;
             sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = dto.MaVaiTro;
+            sqlCommand.Parameters.Add("@NgayTao", System.Data.SqlDbType.DateTime2).Value = now;
 
             sqlCommand.ExecuteNonQuery();
+
+            return now;
         }
 
-        public void Update(UpdateNguoiDungDto dto)
+        public DateTime Update(UpdateNguoiDungDto dto)
         {
+            DateTime now = DateTime.UtcNow;
+
             NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(dto.MaNguoiDung);
 
             if (nguoiDungModel is null)
@@ -136,7 +144,7 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                 SET HoTenNguoiDung = @HoTenNguoiDung,
                     Email = @Email,
                     MaVaiTro = @MaVaiTro,
-                    NgaySua = SYSDATETIME()
+                    NgaySua = @NgaySua
                 WHERE MaNguoiDung = @MaNguoiDung
                 """,
                 conn
@@ -146,12 +154,17 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             sqlCommand.Parameters.Add("@HoTenNguoiDung", System.Data.SqlDbType.NVarChar).Value = dto.HoTenNguoiDung;
             sqlCommand.Parameters.Add("@Email", System.Data.SqlDbType.NVarChar).Value = dto.Email;
             sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = dto.MaVaiTro;
+            sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
             sqlCommand.ExecuteNonQuery();
+
+            return now;
         }
 
-        public void Delete(int maNguoiDung)
+        public DateTime Delete(int maNguoiDung)
         {
+            DateTime now = DateTime.UtcNow;
+
             NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(maNguoiDung);
 
             if (nguoiDungModel is null)
@@ -168,15 +181,18 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                 UPDATE NguoiDung
                 SET DaXoa = 1,
                     DaXoaVaoThoiDiem = SYSDATETIME(),
-                    NgaySua = SYSDATETIME()
+                    NgaySua = @NgaySua
                 WHERE MaNguoiDung = @MaNguoiDung
                 """,
                 conn
             );
 
             sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = nguoiDungModel.MaNguoiDung;
+            sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
             sqlCommand.ExecuteNonQuery();
+
+            return now;
         }
 
         private NguoiDungModel Map(SqlDataReader reader)

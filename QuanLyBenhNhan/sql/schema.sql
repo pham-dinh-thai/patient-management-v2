@@ -6,7 +6,7 @@ CREATE TABLE NhatKyHoatDong (
 	HanhDong NVARCHAR(100),
 	TacNhan NVARCHAR(100),
 	DoiTuongBiTacDong NVARCHAR(100),
-	Metadata NVARCHAR(MAX)  NULL CHECK (Metadata IS NULL OR ISJSON(Metadata) = 1),
+	Metadata NVARCHAR(MAX) NULL CHECK (Metadata IS NULL OR ISJSON(Metadata) = 1),
 	DiaChiIp NVARCHAR(100)
 );
 
@@ -33,3 +33,5 @@ CREATE TABLE NguoiDung (
     NgayTao DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     NgaySua DATETIME2 NULL
 );
+
+SELECT * FROM NhatKyHoatDong;

@@ -1,6 +1,7 @@
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Modules.NguoiDung;
 using QuanLyBenhNhan.App.Modules.XacThucNguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -30,7 +31,7 @@ namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
                 throw new ArgumentException("Người dùng đã bị xoá");
             }
 
-            if (!Sha256PasswordHasher.Verify(dto.MatKhau, nguoiDungModel.MatKhau ?? ""))
+            if (!BcryptPasswordHasher.Verify(dto.MatKhau, nguoiDungModel.MatKhau ?? ""))
             {
                 throw new ArgumentException("Tên đăng nhập hoặc mật khẩu không đúng");
             }
