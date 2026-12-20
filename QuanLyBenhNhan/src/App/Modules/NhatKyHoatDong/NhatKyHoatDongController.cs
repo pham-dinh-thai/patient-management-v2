@@ -1,7 +1,5 @@
-using QuanLyBenhNhan.src.App.Common;
-using System;
+using QuanLyBenhNhan.App.Common;
 using System.Collections.Generic;
-using System.Text;
 
 namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 {

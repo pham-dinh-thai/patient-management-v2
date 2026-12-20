@@ -1,11 +1,17 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.Winforms.Modules.NguoiDung;
-using QuanLyBenhNhan.Winforms.Modules.PhanQuyenNguoiDung;
 using QuanLyBenhNhan.App.Modules.XacThucNguoiDung;
+using QuanLyBenhNhan.Winforms.Modules.Khoa;
+using QuanLyBenhNhan.Winforms.Modules.NguoiDung;
+using QuanLyBenhNhan.Winforms.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.Winforms.Modules.PhanQuyenNguoiDung;
+using QuanLyBenhNhan.Winforms.Modules.Phong;
+using QuanLyBenhNhan.Winforms.Modules.Giuong;
+using QuanLyBenhNhan.Winforms.Modules.DichVu;
+using QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan;
+using QuanLyBenhNhan.Winforms.Modules.BenhNhan;
 using System;
 using System.Linq;
 using System.Windows.Forms;
-using QuanLyBenhNhan.src.Winforms.Modules.NhatKyHoatDong;
 
 namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
 {
@@ -42,6 +48,36 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private void buttonQuanLyNhatKyHoatDong_Click(object sender, EventArgs e)
         {
             MoTrang(new QuanLyNhatKyHoatDongUserControl());
+        }
+
+        private void buttonQuanLyKhoa_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyKhoaUserControl());
+        }
+
+        private void buttonQuanLyPhong_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyPhongUserControl());
+        }
+
+        private void buttonQuanLyGiuong_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyGiuongUserControl());
+        }
+
+        private void buttonQuanLyDichVu_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyDichVuUserControl());
+        }
+
+        private void buttonQuanLyLoaiDoiTuongThanhToan_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyLoaiDoiTuongThanhToanUserControl());
+        }
+
+        private void buttonQuanLyBenhNhan_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyBenhNhanUserControl());
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace QuanLyBenhNhan.src.Winforms.Modules.NhatKyHoatDong
+﻿namespace QuanLyBenhNhan.Winforms.Modules.NhatKyHoatDong
 {
     partial class QuanLyNhatKyHoatDongUserControl
     {

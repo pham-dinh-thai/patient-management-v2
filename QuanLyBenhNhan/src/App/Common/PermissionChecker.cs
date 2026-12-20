@@ -1,9 +1,6 @@
-﻿using QuanLyBenhNhan.App.Common;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System;
 
-namespace QuanLyBenhNhan.src.App.Common
+namespace QuanLyBenhNhan.App.Common
 {
     internal static class PermissionChecker
     {

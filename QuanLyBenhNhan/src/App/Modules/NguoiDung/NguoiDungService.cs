@@ -1,12 +1,11 @@
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
 using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-using QuanLyBenhNhan.src.App.Common;
-using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Net.Mail;
-using System.Text;
+using System.Text.Json;
 
 namespace QuanLyBenhNhan.App.Modules.NguoiDung
 {
@@ -37,55 +36,86 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
 
         public void Create(CreateNguoiDungDto dto)
         {
-            DateTime ngayTao =  _nguoiDungRepository.Create(new CreateNguoiDungDto(
+            CreateNguoiDungDto normalized = new CreateNguoiDungDto(
                 RequireText(dto.HoTenNguoiDung, "Họ tên người dùng"),
                 RequireText(dto.TenDangNhap, "Tên đăng nhập"),
                 RequirePassword(dto.MatKhau),
                 RequireEmail(dto.Email),
                 RequireMaVaiTro(dto.MaVaiTro)
-            ));
+            );
 
-            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto(
+            var (maNguoiDungMoi, ngayTao) = _nguoiDungRepository.Create(normalized);
+
+            GhiNhatKy(
                 ngayTao,
                 "Thêm người dùng",
-                LoginSession.Current.MaNguoiDung != 0 ? $"{LoginSession.Current.MaNguoiDung}" : "Hệ thống", 
                 "NguoiDung",
-                null,
-                NetworkHelper.GetLocalIp()
-            ));
+                $"Người dùng {TenTacNhan()} đã thêm người dùng mới (mã người dùng: {maNguoiDungMoi}, tên đăng nhập: {normalized.TenDangNhap}, họ tên: {normalized.HoTenNguoiDung})",
+                new { MaNguoiDung = maNguoiDungMoi, normalized.TenDangNhap, normalized.HoTenNguoiDung, normalized.Email, normalized.MaVaiTro }
+            );
         }
 
         public void Update(UpdateNguoiDungDto dto)
         {
-            DateTime ngaySua = _nguoiDungRepository.Update(new UpdateNguoiDungDto(
+            UpdateNguoiDungDto normalized = new UpdateNguoiDungDto(
                 dto.MaNguoiDung,
                 RequireText(dto.HoTenNguoiDung, "Họ tên người dùng"),
                 RequireEmail(dto.Email),
                 RequireMaVaiTro(dto.MaVaiTro)
-            ));
+            );
 
-            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto(
+            DateTime ngaySua = _nguoiDungRepository.Update(normalized);
+
+            GhiNhatKy(
                 ngaySua,
                 "Sửa người dùng",
-                LoginSession.Current.MaNguoiDung != 0 ? $"{LoginSession.Current.MaNguoiDung}" : "Hệ thống",
                 "NguoiDung",
-                null,
-                NetworkHelper.GetLocalIp()
-            ));
+                $"Người dùng {TenTacNhan()} đã sửa người dùng (mã người dùng: {normalized.MaNguoiDung}, họ tên: {normalized.HoTenNguoiDung})",
+                new { normalized.MaNguoiDung, normalized.HoTenNguoiDung, normalized.Email, normalized.MaVaiTro }
+            );
         }
 
         public void Delete(int maNguoiDung)
         {
             DateTime ngaySua = _nguoiDungRepository.Delete(maNguoiDung);
 
-            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto(
+            GhiNhatKy(
                 ngaySua,
-                "Sửa người dùng",
-                LoginSession.Current.MaNguoiDung != 0 ? $"{LoginSession.Current.MaNguoiDung}" : "Hệ thống",
+                "Xóa người dùng",
                 "NguoiDung",
-                null,
-                NetworkHelper.GetLocalIp()
-            ));
+                $"Người dùng {TenTacNhan()} đã xóa người dùng (mã người dùng: {maNguoiDung})",
+                new { MaNguoiDung = maNguoiDung }
+            );
+        }
+
+        private void GhiNhatKy(DateTime thoiDiem, string hanhDong, string doiTuong, string moTa, object? metadata)
+        {
+            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto
+            {
+                ThoiDiemXayRa = thoiDiem,
+                HanhDong = hanhDong,
+                TacNhan = MaTacNhan(),
+                DoiTuongBiTacDong = doiTuong,
+                Metadata = JsonSerializer.Serialize(new { MoTa = moTa, ChiTiet = metadata }),
+                DiaChiIp = NetworkHelper.GetLocalIp()
+            });
+        }
+
+        private static string TenTacNhan()
+        {
+            if (LoginSession.Current.MaNguoiDung == 0)
+            {
+                return "Hệ thống";
+            }
+
+            return $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
+        }
+
+        private static string MaTacNhan()
+        {
+            return LoginSession.Current.MaNguoiDung != 0
+                ? LoginSession.Current.MaNguoiDung.ToString()
+                : "Hệ thống";
         }
 
         private static string RequireText(string value, string fieldName)

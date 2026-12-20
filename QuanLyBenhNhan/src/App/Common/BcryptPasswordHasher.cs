@@ -1,10 +1,4 @@
-﻿using BCrypt.Net;
-using System;
-using System.Collections.Generic;
-using System.Security.Cryptography;
-using System.Text;
-
-namespace QuanLyBenhNhan.src.App.Common
+﻿namespace QuanLyBenhNhan.App.Common
 {
     internal class BcryptPasswordHasher
     {

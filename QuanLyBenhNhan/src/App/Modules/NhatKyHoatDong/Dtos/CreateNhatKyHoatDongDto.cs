@@ -1,15 +1,14 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos
+namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos
 {
-    internal sealed record CreateNhatKyHoatDongDto(
-        DateTime ThoiDiemXayRa, 
-        string HanhDong, 
-        string TacNhan, 
-        string DoiTuongBiTacDong, 
-        string? Metadata, 
-        string DiaChiIp
-    );
+    internal class CreateNhatKyHoatDongDto
+    {
+        public DateTime ThoiDiemXayRa { get; set; }
+        public string HanhDong { get; set; } = null!;
+        public string TacNhan { get; set; } = null!;
+        public string DoiTuongBiTacDong { get; set; } = null!;
+        public string? Metadata { get; set; }
+        public string DiaChiIp { get; set; } = null!;
+    }
 }

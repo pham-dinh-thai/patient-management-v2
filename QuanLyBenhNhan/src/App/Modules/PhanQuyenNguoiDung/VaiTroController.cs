@@ -1,8 +1,6 @@
+using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung.Dtos;
-using QuanLyBenhNhan.src.App.Common;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
 {

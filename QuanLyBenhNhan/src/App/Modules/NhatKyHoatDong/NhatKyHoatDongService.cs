@@ -1,7 +1,5 @@
-using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
-using System;
+using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
 using System.Collections.Generic;
-using System.Text;
 
 namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 {

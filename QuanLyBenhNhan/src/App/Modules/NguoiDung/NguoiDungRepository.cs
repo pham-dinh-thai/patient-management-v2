@@ -2,7 +2,6 @@ using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
-using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -95,7 +94,7 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             return Map(reader);
         }
 
-        public DateTime Create(CreateNguoiDungDto dto)
+        public (int MaNguoiDung, DateTime NgayTao) Create(CreateNguoiDungDto dto)
         {
             DateTime now = DateTime.UtcNow;
 
@@ -106,6 +105,7 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 INSERT INTO NguoiDung(HoTenNguoiDung, TenDangNhap, MatKhau, Email, MaVaiTro, NgayTao)
+                OUTPUT INSERTED.MaNguoiDung
                 VALUES (@HoTenNguoiDung, @TenDangNhap, @MatKhau, @Email, @MaVaiTro, @NgayTao)
                 """, 
                 conn
@@ -118,9 +118,9 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = dto.MaVaiTro;
             sqlCommand.Parameters.Add("@NgayTao", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            int maNguoiDung = (int)sqlCommand.ExecuteScalar()!;
 
-            return now;
+            return (maNguoiDung, now);
         }
 
         public DateTime Update(UpdateNguoiDungDto dto)

@@ -1,9 +1,8 @@
 using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.App.Database;
-using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 {
