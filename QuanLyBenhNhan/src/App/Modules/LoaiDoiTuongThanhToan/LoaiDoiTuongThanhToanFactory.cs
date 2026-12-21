@@ -1,6 +1,3 @@
-using QuanLyBenhNhan.App.Database;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-
 namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
 {
     internal static class LoaiDoiTuongThanhToanFactory
@@ -12,15 +9,12 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
 
         public static LoaiDoiTuongThanhToanService CreateService()
         {
-            return new LoaiDoiTuongThanhToanService(
-                CreateRepository(),
-                NhatKyHoatDongFactory.CreateService()
-            );
+            return new LoaiDoiTuongThanhToanService(CreateRepository());
         }
 
         public static LoaiDoiTuongThanhToanRepository CreateRepository()
         {
-            return new LoaiDoiTuongThanhToanRepository(new DatabaseConnection());
+            return new LoaiDoiTuongThanhToanRepository();
         }
     }
 }

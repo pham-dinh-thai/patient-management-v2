@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -9,18 +9,8 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
 {
     internal class NguoiDungRepository
     {
-        readonly DatabaseConnection _databaseConnection;
-
-        public NguoiDungRepository(DatabaseConnection databaseConnection)
+        public List<NguoiDungModel> GetAll(UnitOfWork uow, string? tuKhoa = null)
         {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<NguoiDungModel> GetAll(string? tuKhoa = null)
-        {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT 
@@ -42,7 +32,8 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                        CAST(nd.MaNguoiDung AS NVARCHAR(20)) LIKE N'%' + @TuKhoa + N'%')
                 ORDER BY nd.MaNguoiDung DESC
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@TuKhoa", System.Data.SqlDbType.NVarChar).Value =
@@ -69,17 +60,14 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             return list;
         }
 
-        public NguoiDungModel? GetByMaNguoiDung(int maNguoiDung)
+        public NguoiDungModel? GetByMaNguoiDung(UnitOfWork uow, int maNguoiDung)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT * FROM NguoiDung WHERE DaXoa = 0 AND MaNguoiDung = @MaNguoiDung
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = maNguoiDung;
@@ -94,21 +82,18 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             return Map(reader);
         }
 
-        public (int MaNguoiDung, DateTime NgayTao) Create(CreateNguoiDungDto dto)
+        public (int MaNguoiDung, DateTime NgayTao) Create(UnitOfWork uow, CreateNguoiDungDto dto)
         {
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 INSERT INTO NguoiDung(HoTenNguoiDung, TenDangNhap, MatKhau, Email, MaVaiTro, NgayTao)
                 OUTPUT INSERTED.MaNguoiDung
                 VALUES (@HoTenNguoiDung, @TenDangNhap, @MatKhau, @Email, @MaVaiTro, @NgayTao)
-                """, 
-                conn
+                """,
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@HoTenNguoiDung", System.Data.SqlDbType.NVarChar).Value = dto.HoTenNguoiDung;
@@ -123,20 +108,16 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             return (maNguoiDung, now);
         }
 
-        public DateTime Update(UpdateNguoiDungDto dto)
+        public DateTime Update(UnitOfWork uow, UpdateNguoiDungDto dto)
         {
             DateTime now = DateTime.UtcNow;
 
-            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(dto.MaNguoiDung);
+            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(uow, dto.MaNguoiDung);
 
             if (nguoiDungModel is null)
             {
                 throw new ArgumentException($"Người dùng {dto.MaNguoiDung} không tồn tại");
             }
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -147,7 +128,8 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                     NgaySua = @NgaySua
                 WHERE MaNguoiDung = @MaNguoiDung
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = nguoiDungModel.MaNguoiDung;
@@ -161,20 +143,16 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             return now;
         }
 
-        public DateTime Delete(int maNguoiDung)
+        public DateTime Delete(UnitOfWork uow, int maNguoiDung)
         {
             DateTime now = DateTime.UtcNow;
 
-            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(maNguoiDung);
+            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(uow, maNguoiDung);
 
             if (nguoiDungModel is null)
             {
                 throw new ArgumentException($"Người dùng {maNguoiDung} không tồn tại");
             }
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -184,7 +162,8 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                     NgaySua = @NgaySua
                 WHERE MaNguoiDung = @MaNguoiDung
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = nguoiDungModel.MaNguoiDung;
@@ -195,7 +174,7 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
             return now;
         }
 
-        private NguoiDungModel Map(SqlDataReader reader)
+        private static NguoiDungModel Map(SqlDataReader reader)
         {
             return new NguoiDungModel
             {

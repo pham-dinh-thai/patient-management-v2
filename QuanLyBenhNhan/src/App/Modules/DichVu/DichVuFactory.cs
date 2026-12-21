@@ -1,6 +1,3 @@
-using QuanLyBenhNhan.App.Database;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-
 namespace QuanLyBenhNhan.App.Modules.DichVu
 {
     internal static class DichVuFactory
@@ -12,12 +9,12 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
 
         public static DichVuService CreateService()
         {
-            return new DichVuService(CreateRepository(), NhatKyHoatDongFactory.CreateService());
+            return new DichVuService(CreateRepository());
         }
 
         public static DichVuRepository CreateRepository()
         {
-            return new DichVuRepository(new DatabaseConnection());
+            return new DichVuRepository();
         }
     }
 }

@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -8,20 +8,9 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
 {
     internal class LoaiDoiTuongThanhToanRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
-
-        public LoaiDoiTuongThanhToanRepository(DatabaseConnection databaseConnection)
-        {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<LoaiDoiTuongThanhToanModel> GetAll(string? tuKhoa = null)
+        public List<LoaiDoiTuongThanhToanModel> GetAll(UnitOfWork uow, string? tuKhoa = null)
         {
             bool coTuKhoa = !string.IsNullOrWhiteSpace(tuKhoa);
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 $"""
@@ -32,7 +21,8 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
                 {(coTuKhoa ? "AND (CAST(MaLoai AS NVARCHAR(20)) LIKE @TuKhoa OR TenLoai LIKE @TuKhoa)" : "")}
                 ORDER BY MaLoai DESC
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             if (coTuKhoa)
@@ -51,12 +41,8 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
             return list;
         }
 
-        public LoaiDoiTuongThanhToanModel? GetByMaLoai(int maLoai)
+        public LoaiDoiTuongThanhToanModel? GetByMaLoai(UnitOfWork uow, int maLoai)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT MaLoai, TenLoai, TyLeHuong, LaBHYT, MoTa,
@@ -64,7 +50,8 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
                 FROM LoaiDoiTuongThanhToan
                 WHERE MaLoai = @MaLoai AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaLoai", System.Data.SqlDbType.Int).Value = maLoai;
@@ -79,15 +66,11 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
             return Map(reader);
         }
 
-        public (int MaLoai, DateTime NgayTao) Create(CreateLoaiDoiTuongThanhToanDto dto)
+        public (int MaLoai, DateTime NgayTao) Create(UnitOfWork uow, CreateLoaiDoiTuongThanhToanDto dto)
         {
-            KiemTraTrungTen(dto.TenLoai, 0);
+            KiemTraTrungTen(uow, dto.TenLoai, 0);
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -95,7 +78,8 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
                 OUTPUT INSERTED.MaLoai
                 VALUES (@TenLoai, @TyLeHuong, @LaBHYT, @MoTa, @NgayTao)
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@TenLoai", System.Data.SqlDbType.NVarChar).Value = dto.TenLoai;
@@ -111,22 +95,18 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
             return (maLoai, now);
         }
 
-        public DateTime Update(UpdateLoaiDoiTuongThanhToanDto dto)
+        public DateTime Update(UnitOfWork uow, UpdateLoaiDoiTuongThanhToanDto dto)
         {
-            LoaiDoiTuongThanhToanModel? loaiModel = GetByMaLoai(dto.MaLoai);
+            LoaiDoiTuongThanhToanModel? loaiModel = GetByMaLoai(uow, dto.MaLoai);
 
             if (loaiModel is null)
             {
                 throw new ArgumentException($"Loại đối tượng thanh toán {dto.MaLoai} không tồn tại");
             }
 
-            KiemTraTrungTen(dto.TenLoai, dto.MaLoai);
+            KiemTraTrungTen(uow, dto.TenLoai, dto.MaLoai);
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -138,7 +118,8 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
                     NgaySua = @NgaySua
                 WHERE MaLoai = @MaLoai AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaLoai", System.Data.SqlDbType.Int).Value = loaiModel.MaLoai;
@@ -155,9 +136,9 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
             return now;
         }
 
-        public DateTime Delete(int maLoai)
+        public DateTime Delete(UnitOfWork uow, int maLoai)
         {
-            LoaiDoiTuongThanhToanModel? loaiModel = GetByMaLoai(maLoai);
+            LoaiDoiTuongThanhToanModel? loaiModel = GetByMaLoai(uow, maLoai);
 
             if (loaiModel is null)
             {
@@ -165,10 +146,6 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
             }
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -178,7 +155,8 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
                     NgaySua = @NgaySua
                 WHERE MaLoai = @MaLoai AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaLoai", System.Data.SqlDbType.Int).Value = loaiModel.MaLoai;
@@ -190,18 +168,15 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
             return now;
         }
 
-        private void KiemTraTrungTen(string tenLoai, int maLoaiLoaiTru)
+        private static void KiemTraTrungTen(UnitOfWork uow, string tenLoai, int maLoaiLoaiTru)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT COUNT(1) FROM LoaiDoiTuongThanhToan
                 WHERE TenLoai = @TenLoai AND DaXoa = 0 AND MaLoai <> @MaLoaiLoaiTru
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@TenLoai", System.Data.SqlDbType.NVarChar).Value = tenLoai;

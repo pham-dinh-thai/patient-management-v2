@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.Khoa.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -8,20 +8,9 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
 {
     internal class KhoaRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
-
-        public KhoaRepository(DatabaseConnection databaseConnection)
-        {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<KhoaModel> GetAll(string? tuKhoa = null)
+        public List<KhoaModel> GetAll(UnitOfWork uow, string? tuKhoa = null)
         {
             bool coTuKhoa = !string.IsNullOrWhiteSpace(tuKhoa);
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 $"""
@@ -31,7 +20,8 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
                 {(coTuKhoa ? "AND (CAST(MaKhoa AS NVARCHAR(20)) LIKE @TuKhoa OR TenKhoa LIKE @TuKhoa)" : "")}
                 ORDER BY MaKhoa DESC
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             if (coTuKhoa)
@@ -50,19 +40,16 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
             return list;
         }
 
-        public KhoaModel? GetByMaKhoa(int maKhoa)
+        public KhoaModel? GetByMaKhoa(UnitOfWork uow, int maKhoa)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT MaKhoa, TenKhoa, MoTa, DaXoa, DaXoaVaoThoiDiem, NgayTao, NgaySua
                 FROM Khoa
                 WHERE MaKhoa = @MaKhoa AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = maKhoa;
@@ -77,13 +64,9 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
             return Map(reader);
         }
 
-        public (int MaKhoa, DateTime NgayTao) Create(CreateKhoaDto dto)
+        public (int MaKhoa, DateTime NgayTao) Create(UnitOfWork uow, CreateKhoaDto dto)
         {
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -91,7 +74,8 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
                 OUTPUT INSERTED.MaKhoa
                 VALUES (@TenKhoa, @MoTa, @NgayTao)
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@TenKhoa", System.Data.SqlDbType.NVarChar).Value = dto.TenKhoa;
@@ -105,20 +89,9 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
             return (maKhoa, now);
         }
 
-        public DateTime Update(UpdateKhoaDto dto)
+        public DateTime Update(UnitOfWork uow, UpdateKhoaDto dto)
         {
             DateTime now = DateTime.UtcNow;
-
-            KhoaModel? khoaModel = GetByMaKhoa(dto.MaKhoa);
-
-            if (khoaModel is null)
-            {
-                throw new ArgumentException($"Khoa {dto.MaKhoa} không tồn tại");
-            }
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -128,35 +101,28 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
                     NgaySua = @NgaySua
                 WHERE MaKhoa = @MaKhoa AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = khoaModel.MaKhoa;
+            sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = dto.MaKhoa;
             sqlCommand.Parameters.Add("@TenKhoa", System.Data.SqlDbType.NVarChar).Value = dto.TenKhoa;
             sqlCommand.Parameters.Add("@MoTa", System.Data.SqlDbType.NVarChar).Value = string.IsNullOrWhiteSpace(dto.MoTa)
                 ? DBNull.Value
                 : dto.MoTa;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Khoa {dto.MaKhoa} không tồn tại hoặc đã bị xoá");
+            }
 
             return now;
         }
 
-        public DateTime Delete(int maKhoa)
+        public DateTime Delete(UnitOfWork uow, int maKhoa)
         {
             DateTime now = DateTime.UtcNow;
-
-            KhoaModel? khoaModel = GetByMaKhoa(maKhoa);
-
-            if (khoaModel is null)
-            {
-                throw new ArgumentException($"Khoa {maKhoa} không tồn tại");
-            }
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -166,14 +132,18 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
                     NgaySua = @NgaySua
                 WHERE MaKhoa = @MaKhoa AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = khoaModel.MaKhoa;
+            sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = maKhoa;
             sqlCommand.Parameters.Add("@DaXoaVaoThoiDiem", System.Data.SqlDbType.DateTime2).Value = now;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Khoa {maKhoa} không tồn tại hoặc đã bị xoá");
+            }
 
             return now;
         }

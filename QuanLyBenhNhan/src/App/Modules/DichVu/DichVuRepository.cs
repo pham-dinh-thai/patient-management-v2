@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.DichVu.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -8,20 +8,9 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
 {
     internal class DichVuRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
-
-        public DichVuRepository(DatabaseConnection databaseConnection)
-        {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<DichVuModel> GetAll(string? tuKhoa = null)
+        public List<DichVuModel> GetAll(UnitOfWork uow, string? tuKhoa = null)
         {
             bool coTuKhoa = !string.IsNullOrWhiteSpace(tuKhoa);
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 $"""
@@ -32,7 +21,8 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                 {(coTuKhoa ? "AND (CAST(MaDichVu AS NVARCHAR(20)) LIKE @TuKhoa OR TenDichVu LIKE @TuKhoa OR NhomDichVu LIKE @TuKhoa)" : "")}
                 ORDER BY MaDichVu DESC
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             if (coTuKhoa)
@@ -51,12 +41,8 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
             return list;
         }
 
-        public DichVuModel? GetByMaDichVu(int maDichVu)
+        public DichVuModel? GetByMaDichVu(UnitOfWork uow, int maDichVu)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT MaDichVu, TenDichVu, NhomDichVu, DonViTinh, DonGia, TrongPhamViBHYT,
@@ -64,7 +50,8 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                 FROM DichVu
                 WHERE MaDichVu = @MaDichVu AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaDichVu", System.Data.SqlDbType.Int).Value = maDichVu;
@@ -79,13 +66,9 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
             return Map(reader);
         }
 
-        public (int MaDichVu, DateTime NgayTao) Create(CreateDichVuDto dto)
+        public (int MaDichVu, DateTime NgayTao) Create(UnitOfWork uow, CreateDichVuDto dto)
         {
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -93,7 +76,8 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                 OUTPUT INSERTED.MaDichVu
                 VALUES (@TenDichVu, @NhomDichVu, @DonViTinh, @DonGia, @TrongPhamViBHYT, @NgayTao)
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             ThemLoaiChuoi(sqlCommand, "@NhomDichVu", dto.NhomDichVu);
@@ -108,9 +92,9 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
             return (maDichVu, now);
         }
 
-        public DateTime Update(UpdateDichVuDto dto)
+        public DateTime Update(UnitOfWork uow, UpdateDichVuDto dto)
         {
-            DichVuModel? dichVuModel = GetByMaDichVu(dto.MaDichVu);
+            DichVuModel? dichVuModel = GetByMaDichVu(uow, dto.MaDichVu);
 
             if (dichVuModel is null)
             {
@@ -118,10 +102,6 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
             }
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -134,7 +114,8 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                     NgaySua = @NgaySua
                 WHERE MaDichVu = @MaDichVu AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaDichVu", System.Data.SqlDbType.Int).Value = dichVuModel.MaDichVu;
@@ -150,9 +131,9 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
             return now;
         }
 
-        public DateTime Delete(int maDichVu)
+        public DateTime Delete(UnitOfWork uow, int maDichVu)
         {
-            DichVuModel? dichVuModel = GetByMaDichVu(maDichVu);
+            DichVuModel? dichVuModel = GetByMaDichVu(uow, maDichVu);
 
             if (dichVuModel is null)
             {
@@ -160,10 +141,6 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
             }
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -173,7 +150,8 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                     NgaySua = @NgaySua
                 WHERE MaDichVu = @MaDichVu AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaDichVu", System.Data.SqlDbType.Int).Value = dichVuModel.MaDichVu;

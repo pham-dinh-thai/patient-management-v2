@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.Giuong.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -8,20 +8,9 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
 {
     internal class GiuongRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
-
-        public GiuongRepository(DatabaseConnection databaseConnection)
-        {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<GiuongModel> GetAll(string? tuKhoa = null)
+        public List<GiuongModel> GetAll(UnitOfWork uow, string? tuKhoa = null)
         {
             bool coTuKhoa = !string.IsNullOrWhiteSpace(tuKhoa);
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 $"""
@@ -34,7 +23,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                 {(coTuKhoa ? "AND (CAST(G.MaGiuong AS NVARCHAR(20)) LIKE @TuKhoa OR G.TenGiuong LIKE @TuKhoa OR P.TenPhong LIKE @TuKhoa)" : "")}
                 ORDER BY G.MaGiuong DESC
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             if (coTuKhoa)
@@ -53,12 +43,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             return list;
         }
 
-        public GiuongModel? GetByMaGiuong(int maGiuong)
+        public GiuongModel? GetByMaGiuong(UnitOfWork uow, int maGiuong)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT G.MaGiuong, G.MaPhong, P.TenPhong, K.TenKhoa, G.TenGiuong, G.LoaiGiuong,
@@ -68,7 +54,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                 INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
                 WHERE G.MaGiuong = @MaGiuong AND G.DaXoa = 0 AND P.DaXoa = 0 AND K.DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = maGiuong;
@@ -83,16 +70,12 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             return Map(reader);
         }
 
-        public (int MaGiuong, DateTime NgayTao) Create(CreateGiuongDto dto)
+        public (int MaGiuong, DateTime NgayTao) Create(UnitOfWork uow, CreateGiuongDto dto)
         {
-            KiemTraSucChua(dto.MaPhong, 0);
-            KiemTraTrungTen(dto.MaPhong, dto.TenGiuong, 0);
+            KiemTraSucChua(uow, dto.MaPhong, 0);
+            KiemTraTrungTen(uow, dto.MaPhong, dto.TenGiuong, 0);
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -100,7 +83,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                 OUTPUT INSERTED.MaGiuong
                 VALUES (@MaPhong, @TenGiuong, @LoaiGiuong, @GiaGiuong, @TrangThai, @NgayTao)
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = dto.MaPhong;
@@ -117,23 +101,19 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             return (maGiuong, now);
         }
 
-        public DateTime Update(UpdateGiuongDto dto)
+        public DateTime Update(UnitOfWork uow, UpdateGiuongDto dto)
         {
-            GiuongModel? giuongModel = GetByMaGiuong(dto.MaGiuong);
+            GiuongModel? giuongModel = GetByMaGiuong(uow, dto.MaGiuong);
 
             if (giuongModel is null)
             {
                 throw new ArgumentException($"Giường {dto.MaGiuong} không tồn tại");
             }
 
-            KiemTraSucChua(dto.MaPhong, dto.MaGiuong);
-            KiemTraTrungTen(dto.MaPhong, dto.TenGiuong, dto.MaGiuong);
+            KiemTraSucChua(uow, dto.MaPhong, dto.MaGiuong);
+            KiemTraTrungTen(uow, dto.MaPhong, dto.TenGiuong, dto.MaGiuong);
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -146,7 +126,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                     NgaySua = @NgaySua
                 WHERE MaGiuong = @MaGiuong AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = giuongModel.MaGiuong;
@@ -164,9 +145,9 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             return now;
         }
 
-        public DateTime Delete(int maGiuong)
+        public DateTime Delete(UnitOfWork uow, int maGiuong)
         {
-            GiuongModel? giuongModel = GetByMaGiuong(maGiuong);
+            GiuongModel? giuongModel = GetByMaGiuong(uow, maGiuong);
 
             if (giuongModel is null)
             {
@@ -174,10 +155,6 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             }
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -187,7 +164,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                     NgaySua = @NgaySua
                 WHERE MaGiuong = @MaGiuong AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = giuongModel.MaGiuong;
@@ -199,22 +177,19 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             return now;
         }
 
-        private void KiemTraSucChua(int maPhong, int maGiuongLoaiTru)
+        private static void KiemTraSucChua(UnitOfWork uow, int maPhong, int maGiuongLoaiTru)
         {
             int sucChua;
 
-            using (SqlConnection conn = _databaseConnection.GetConnection())
+            using (SqlCommand sqlCommand = new SqlCommand(
+                """
+                SELECT SucChua FROM Phong
+                WHERE MaPhong = @MaPhong AND DaXoa = 0
+                """,
+                uow.Connection,
+                uow.Transaction
+            ))
             {
-                conn.Open();
-
-                using SqlCommand sqlCommand = new SqlCommand(
-                    """
-                    SELECT SucChua FROM Phong
-                    WHERE MaPhong = @MaPhong AND DaXoa = 0
-                    """,
-                    conn
-                );
-
                 sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = maPhong;
 
                 object? ketQua = sqlCommand.ExecuteScalar();
@@ -227,18 +202,15 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                 sucChua = Convert.ToInt32(ketQua);
             }
 
-            using (SqlConnection conn = _databaseConnection.GetConnection())
+            using (SqlCommand sqlCommand = new SqlCommand(
+                """
+                SELECT COUNT(1) FROM Giuong
+                WHERE MaPhong = @MaPhong AND DaXoa = 0 AND MaGiuong <> @MaGiuongLoaiTru
+                """,
+                uow.Connection,
+                uow.Transaction
+            ))
             {
-                conn.Open();
-
-                using SqlCommand sqlCommand = new SqlCommand(
-                    """
-                    SELECT COUNT(1) FROM Giuong
-                    WHERE MaPhong = @MaPhong AND DaXoa = 0 AND MaGiuong <> @MaGiuongLoaiTru
-                    """,
-                    conn
-                );
-
                 sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = maPhong;
                 sqlCommand.Parameters.Add("@MaGiuongLoaiTru", System.Data.SqlDbType.Int).Value = maGiuongLoaiTru;
 
@@ -249,12 +221,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             }
         }
 
-        private void KiemTraTrungTen(int maPhong, string tenGiuong, int maGiuongLoaiTru)
+        private static void KiemTraTrungTen(UnitOfWork uow, int maPhong, string tenGiuong, int maGiuongLoaiTru)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT COUNT(1) FROM Giuong
@@ -263,7 +231,8 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                   AND DaXoa = 0
                   AND MaGiuong <> @MaGiuongLoaiTru
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = maPhong;

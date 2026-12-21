@@ -1,5 +1,3 @@
-using QuanLyBenhNhan.App.Database;
-
 namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
 {
     internal static class PhanQuyenNguoiDungFactory
@@ -16,7 +14,7 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
 
         public static VaiTroRepository CreateRepository()
         {
-            return new VaiTroRepository(new DatabaseConnection());
+            return new VaiTroRepository();
         }
     }
 }

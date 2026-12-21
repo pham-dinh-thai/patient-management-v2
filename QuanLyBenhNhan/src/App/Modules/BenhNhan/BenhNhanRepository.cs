@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.BenhNhan.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -8,20 +8,9 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
 {
     internal class BenhNhanRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
-
-        public BenhNhanRepository(DatabaseConnection databaseConnection)
-        {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<BenhNhanModel> GetAll(string? tuKhoa = null)
+        public List<BenhNhanModel> GetAll(UnitOfWork uow, string? tuKhoa = null)
         {
             bool coTuKhoa = !string.IsNullOrWhiteSpace(tuKhoa);
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 $"""
@@ -33,7 +22,8 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                 {(coTuKhoa ? "AND (CAST(MaBenhNhan AS NVARCHAR(20)) LIKE @TuKhoa OR HoTen LIKE @TuKhoa OR SoCCCD LIKE @TuKhoa OR SoDienThoai LIKE @TuKhoa)" : "")}
                 ORDER BY MaBenhNhan DESC
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             if (coTuKhoa)
@@ -52,12 +42,8 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             return list;
         }
 
-        public BenhNhanModel? GetByMaBenhNhan(int maBenhNhan)
+        public BenhNhanModel? GetByMaBenhNhan(UnitOfWork uow, int maBenhNhan)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT MaBenhNhan, HoTen, NgaySinh, GioiTinh, SoCCCD, SoBHYT, DiaChi,
@@ -66,7 +52,8 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                 FROM BenhNhan
                 WHERE MaBenhNhan = @MaBenhNhan AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = maBenhNhan;
@@ -81,15 +68,11 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             return Map(reader);
         }
 
-        public (int MaBenhNhan, DateTime NgayTao) Create(CreateBenhNhanDto dto)
+        public (int MaBenhNhan, DateTime NgayTao) Create(UnitOfWork uow, CreateBenhNhanDto dto)
         {
-            KiemTraTrungSoCCCD(dto.SoCCCD, 0);
+            KiemTraTrungSoCCCD(uow, dto.SoCCCD, 0);
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -103,7 +86,8 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                     @NgheNghiep, @DanToc, @NguoiThanLienHe, @SDTNguoiThan, @NgayTao
                 )
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             ThemLoaiChuoi(sqlCommand, "@HoTen", dto.HoTen);
@@ -124,22 +108,18 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             return (maBenhNhan, now);
         }
 
-        public DateTime Update(UpdateBenhNhanDto dto)
+        public DateTime Update(UnitOfWork uow, UpdateBenhNhanDto dto)
         {
-            BenhNhanModel? benhNhanModel = GetByMaBenhNhan(dto.MaBenhNhan);
+            BenhNhanModel? benhNhanModel = GetByMaBenhNhan(uow, dto.MaBenhNhan);
 
             if (benhNhanModel is null)
             {
                 throw new ArgumentException($"Bệnh nhân {dto.MaBenhNhan} không tồn tại");
             }
 
-            KiemTraTrungSoCCCD(dto.SoCCCD, dto.MaBenhNhan);
+            KiemTraTrungSoCCCD(uow, dto.SoCCCD, dto.MaBenhNhan);
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -158,7 +138,8 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                     NgaySua = @NgaySua
                 WHERE MaBenhNhan = @MaBenhNhan AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = benhNhanModel.MaBenhNhan;
@@ -180,9 +161,9 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             return now;
         }
 
-        public DateTime Delete(int maBenhNhan)
+        public DateTime Delete(UnitOfWork uow, int maBenhNhan)
         {
-            BenhNhanModel? benhNhanModel = GetByMaBenhNhan(maBenhNhan);
+            BenhNhanModel? benhNhanModel = GetByMaBenhNhan(uow, maBenhNhan);
 
             if (benhNhanModel is null)
             {
@@ -190,10 +171,6 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             }
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -203,7 +180,8 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                     NgaySua = @NgaySua
                 WHERE MaBenhNhan = @MaBenhNhan AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = benhNhanModel.MaBenhNhan;
@@ -215,18 +193,15 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             return now;
         }
 
-        private void KiemTraTrungSoCCCD(string soCCCD, int maBenhNhanLoaiTru)
+        private static void KiemTraTrungSoCCCD(UnitOfWork uow, string soCCCD, int maBenhNhanLoaiTru)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT COUNT(1) FROM BenhNhan
                 WHERE SoCCCD = @SoCCCD AND DaXoa = 0 AND MaBenhNhan <> @MaBenhNhanLoaiTru
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@SoCCCD", System.Data.SqlDbType.NVarChar).Value = soCCCD;

@@ -20,13 +20,6 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
             return _khoaService.GetAll(tuKhoa);
         }
 
-        public KhoaModel GetByMaKhoa(int maKhoa)
-        {
-            PermissionChecker.EnsureQuanTri();
-
-            return _khoaService.GetByMaKhoa(maKhoa);
-        }
-
         public void Create(CreateKhoaDto dto)
         {
             PermissionChecker.EnsureQuanTri();

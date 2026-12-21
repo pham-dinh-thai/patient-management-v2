@@ -1,8 +1,3 @@
-using QuanLyBenhNhan.App.Database;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
 {
     internal static class XacThucNguoiDungFactory
@@ -19,7 +14,7 @@ namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
 
         public static XacThucNguoiDungRepository CreateRepository()
         {
-            return new XacThucNguoiDungRepository(new DatabaseConnection());
+            return new XacThucNguoiDungRepository();
         }
     }
 }

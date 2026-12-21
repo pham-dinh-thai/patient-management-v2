@@ -1,6 +1,3 @@
-using QuanLyBenhNhan.App.Database;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-
 namespace QuanLyBenhNhan.App.Modules.Khoa
 {
     internal static class KhoaFactory
@@ -12,12 +9,12 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
 
         public static KhoaService CreateService()
         {
-            return new KhoaService(CreateRepository(), NhatKyHoatDongFactory.CreateService());
+            return new KhoaService(CreateRepository());
         }
 
         public static KhoaRepository CreateRepository()
         {
-            return new KhoaRepository(new DatabaseConnection());
+            return new KhoaRepository();
         }
     }
 }

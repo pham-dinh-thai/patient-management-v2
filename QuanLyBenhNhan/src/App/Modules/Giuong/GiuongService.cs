@@ -2,6 +2,7 @@ using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Modules.Giuong.Dtos;
 using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
 using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -11,92 +12,113 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
     internal class GiuongService
     {
         private readonly GiuongRepository _giuongRepository;
-        private readonly NhatKyHoatDongService _nhatKyHoatDongService;
 
-        public GiuongService(
-            GiuongRepository giuongRepository,
-            NhatKyHoatDongService nhatKyHoatDongService
-        )
+        public GiuongService(GiuongRepository giuongRepository)
         {
             _giuongRepository = giuongRepository;
-            _nhatKyHoatDongService = nhatKyHoatDongService;
         }
 
         public List<GiuongModel> GetAll(string? tuKhoa = null)
         {
-            return _giuongRepository.GetAll(tuKhoa);
+            using UnitOfWork uow = new UnitOfWork();
+            return _giuongRepository.GetAll(uow, tuKhoa);
         }
 
         public GiuongModel GetByMaGiuong(int maGiuong)
         {
-            return _giuongRepository.GetByMaGiuong(maGiuong)
+            using UnitOfWork uow = new UnitOfWork();
+            return _giuongRepository.GetByMaGiuong(uow, maGiuong)
                 ?? throw new ArgumentException($"Giường {maGiuong} không tồn tại");
         }
 
         public void Create(CreateGiuongDto dto)
         {
-            var (maGiuongMoi, ngayTao) = _giuongRepository.Create(dto);
+            using UnitOfWork uow = new UnitOfWork();
 
-            GhiNhatKy(
-                ngayTao,
-                "Thêm giường",
-                $"Người dùng {TenTacNhan()} đã thêm giường (mã giường: {maGiuongMoi}, tên giường: {dto.TenGiuong})",
-                new { MaGiuong = maGiuongMoi, dto.MaPhong, dto.TenGiuong, dto.LoaiGiuong, dto.GiaGiuong, dto.TrangThai }
-            );
+            var (maGiuongMoi, ngayTao) = _giuongRepository.Create(uow, dto);
+
+            string tenTacNhan = LoginSession.Current.MaNguoiDung == 0
+                ? "Hệ thống"
+                : $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
+            string maTacNhan = LoginSession.Current.MaNguoiDung != 0
+                ? LoginSession.Current.MaNguoiDung.ToString()
+                : "Hệ thống";
+
+            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            {
+                ThoiDiemXayRa = ngayTao,
+                HanhDong = "Thêm giường",
+                TacNhan = maTacNhan,
+                DoiTuongBiTacDong = "Giuong",
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    MoTa = $"Người dùng {tenTacNhan} đã thêm giường (mã giường: {maGiuongMoi}, tên giường: {dto.TenGiuong})",
+                    ChiTiet = new { MaGiuong = maGiuongMoi, dto.MaPhong, dto.TenGiuong, dto.LoaiGiuong, dto.GiaGiuong, dto.TrangThai }
+                }),
+                DiaChiIp = NetworkHelper.GetLocalIp()
+            });
+
+            uow.Commit();
         }
 
         public void Update(UpdateGiuongDto dto)
         {
-            DateTime ngaySua = _giuongRepository.Update(dto);
+            using UnitOfWork uow = new UnitOfWork();
 
-            GhiNhatKy(
-                ngaySua,
-                "Sửa giường",
-                $"Người dùng {TenTacNhan()} đã sửa giường (mã giường: {dto.MaGiuong}, tên giường: {dto.TenGiuong})",
-                new { dto.MaGiuong, dto.MaPhong, dto.TenGiuong, dto.LoaiGiuong, dto.GiaGiuong, dto.TrangThai }
-            );
+            DateTime ngaySua = _giuongRepository.Update(uow, dto);
+
+            string tenTacNhan = LoginSession.Current.MaNguoiDung == 0
+                ? "Hệ thống"
+                : $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
+            string maTacNhan = LoginSession.Current.MaNguoiDung != 0
+                ? LoginSession.Current.MaNguoiDung.ToString()
+                : "Hệ thống";
+
+            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            {
+                ThoiDiemXayRa = ngaySua,
+                HanhDong = "Sửa giường",
+                TacNhan = maTacNhan,
+                DoiTuongBiTacDong = "Giuong",
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    MoTa = $"Người dùng {tenTacNhan} đã sửa giường (mã giường: {dto.MaGiuong}, tên giường: {dto.TenGiuong})",
+                    ChiTiet = new { dto.MaGiuong, dto.MaPhong, dto.TenGiuong, dto.LoaiGiuong, dto.GiaGiuong, dto.TrangThai }
+                }),
+                DiaChiIp = NetworkHelper.GetLocalIp()
+            });
+
+            uow.Commit();
         }
 
         public void Delete(int maGiuong)
         {
-            DateTime ngayXoa = _giuongRepository.Delete(maGiuong);
+            using UnitOfWork uow = new UnitOfWork();
 
-            GhiNhatKy(
-                ngayXoa,
-                "Xóa giường",
-                $"Người dùng {TenTacNhan()} đã xóa giường (mã giường: {maGiuong})",
-                new { MaGiuong = maGiuong }
-            );
-        }
+            DateTime ngayXoa = _giuongRepository.Delete(uow, maGiuong);
 
-        private void GhiNhatKy(DateTime thoiDiem, string hanhDong, string moTa, object? chiTiet)
-        {
-            _nhatKyHoatDongService.Create(new CreateNhatKyHoatDongDto
-            {
-                ThoiDiemXayRa = thoiDiem,
-                HanhDong = hanhDong,
-                TacNhan = MaTacNhan(),
-                DoiTuongBiTacDong = "Giuong",
-                Metadata = JsonSerializer.Serialize(new { MoTa = moTa, ChiTiet = chiTiet }),
-                DiaChiIp = NetworkHelper.GetLocalIp()
-            });
-        }
-
-        private static string TenTacNhan()
-        {
-            if (LoginSession.Current.MaNguoiDung == 0)
-            {
-                return "Hệ thống";
-            }
-
-            return $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
-        }
-
-        private static string MaTacNhan()
-        {
-            return LoginSession.Current.MaNguoiDung != 0
+            string tenTacNhan = LoginSession.Current.MaNguoiDung == 0
+                ? "Hệ thống"
+                : $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
+            string maTacNhan = LoginSession.Current.MaNguoiDung != 0
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
+
+            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            {
+                ThoiDiemXayRa = ngayXoa,
+                HanhDong = "Xóa giường",
+                TacNhan = maTacNhan,
+                DoiTuongBiTacDong = "Giuong",
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    MoTa = $"Người dùng {tenTacNhan} đã xóa giường (mã giường: {maGiuong})",
+                    ChiTiet = new { MaGiuong = maGiuong }
+                }),
+                DiaChiIp = NetworkHelper.GetLocalIp()
+            });
+
+            uow.Commit();
         }
     }
 }

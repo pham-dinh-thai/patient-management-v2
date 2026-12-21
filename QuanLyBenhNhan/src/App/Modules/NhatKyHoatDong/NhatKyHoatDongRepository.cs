@@ -1,26 +1,16 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
+using System.Data;
 
 namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 {
     internal class NhatKyHoatDongRepository
     {
-        readonly DatabaseConnection _databaseConnection; 
-
-        public NhatKyHoatDongRepository(DatabaseConnection databaseConnection)
+        public List<NhatKyHoatDongModel> GetAll(UnitOfWork uow, string? tuKhoa)
         {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<NhatKyHoatDongModel> GetAll(string? tuKhoa)
-        {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             string search = "";
 
             if (!string.IsNullOrEmpty(tuKhoa))
@@ -36,23 +26,17 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
                     """;
             }
 
-            string orderBy =
-                """
+            string sql = $"""
+                SELECT * FROM NhatKyHoatDong
+                {search}
                 ORDER BY ThoiDiemXayRa DESC
                 """;
 
-            using SqlCommand sqlCommand = new SqlCommand(
-                $"""
-                SELECT * FROM NhatKyHoatDong
-                {search}
-                {orderBy}
-                """,
-                conn
-            );
+            using SqlCommand sqlCommand = new SqlCommand(sql, uow.Connection, uow.Transaction);
 
             if (!string.IsNullOrEmpty(tuKhoa))
             {
-                sqlCommand.Parameters.Add("@TuKhoa", System.Data.SqlDbType.NVarChar).Value = $"%{tuKhoa}%";
+                sqlCommand.Parameters.Add("@TuKhoa", SqlDbType.NVarChar).Value = $"%{tuKhoa}%";
             }
 
             using SqlDataReader reader = sqlCommand.ExecuteReader();
@@ -60,47 +44,45 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
             List<NhatKyHoatDongModel> list = new List<NhatKyHoatDongModel>();
             while (reader.Read())
             {
-                NhatKyHoatDongModel nhatKyHoatDongModel = new NhatKyHoatDongModel
-                {
-                    MaNhatKy = reader.GetInt32(reader.GetOrdinal("MaNhatKy")),
-                    ThoiDiemXayRa = reader.GetDateTime(reader.GetOrdinal("ThoiDiemXayRa")),
-                    HanhDong = reader.GetString(reader.GetOrdinal("HanhDong")),
-                    TacNhan = reader.GetString(reader.GetOrdinal("TacNhan")),
-                    DoiTuongBiTacDong = reader.GetString(reader.GetOrdinal("DoiTuongBiTacDong")),
-                    Metadata = reader.IsDBNull(reader.GetOrdinal("Metadata"))
-                        ? null
-                        : reader.GetString(reader.GetOrdinal("Metadata")),
-                    DiaChiIp = reader.GetString(reader.GetOrdinal("DiaChiIp"))
-                };
-
-                list.Add(nhatKyHoatDongModel);
+                list.Add(Map(reader));
             }
 
             return list;
         }
 
-        public void Create(CreateNhatKyHoatDongDto dto)
+        public void Create(UnitOfWork uow, CreateNhatKyHoatDongDto dto)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
+            const string sql = """
                 INSERT INTO NhatKyHoatDong(ThoiDiemXayRa, HanhDong, TacNhan, DoiTuongBiTacDong, Metadata, DiaChiIp)
                 VALUES (@ThoiDiemXayRa, @HanhDong, @TacNhan, @DoiTuongBiTacDong, @Metadata, @DiaChiIp)
-                """, 
-                conn
-            );
+                """;
 
-            sqlCommand.Parameters.Add("@ThoiDiemXayRa", System.Data.SqlDbType.DateTime2).Value = dto.ThoiDiemXayRa;
-            sqlCommand.Parameters.Add("@HanhDong", System.Data.SqlDbType.NVarChar).Value = dto.HanhDong;
-            sqlCommand.Parameters.Add("@TacNhan", System.Data.SqlDbType.NVarChar).Value = dto.TacNhan;
-            sqlCommand.Parameters.Add("@DoiTuongBiTacDong", System.Data.SqlDbType.NVarChar).Value = dto.DoiTuongBiTacDong;
-            sqlCommand.Parameters.Add("@Metadata", System.Data.SqlDbType.NVarChar).Value = string.IsNullOrWhiteSpace(dto.Metadata) ? DBNull.Value : dto.Metadata;
-            sqlCommand.Parameters.Add("@DiaChiIp", System.Data.SqlDbType.NVarChar).Value = dto.DiaChiIp;
+            using SqlCommand sqlCommand = new SqlCommand(sql, uow.Connection, uow.Transaction);
+
+            sqlCommand.Parameters.Add("@ThoiDiemXayRa", SqlDbType.DateTime2).Value = dto.ThoiDiemXayRa;
+            sqlCommand.Parameters.Add("@HanhDong", SqlDbType.NVarChar).Value = dto.HanhDong;
+            sqlCommand.Parameters.Add("@TacNhan", SqlDbType.NVarChar).Value = dto.TacNhan;
+            sqlCommand.Parameters.Add("@DoiTuongBiTacDong", SqlDbType.NVarChar).Value = dto.DoiTuongBiTacDong;
+            sqlCommand.Parameters.Add("@Metadata", SqlDbType.NVarChar).Value = string.IsNullOrWhiteSpace(dto.Metadata) ? DBNull.Value : dto.Metadata;
+            sqlCommand.Parameters.Add("@DiaChiIp", SqlDbType.NVarChar).Value = dto.DiaChiIp;
 
             sqlCommand.ExecuteNonQuery();
+        }
+
+        private static NhatKyHoatDongModel Map(SqlDataReader reader)
+        {
+            return new NhatKyHoatDongModel
+            {
+                MaNhatKy = reader.GetInt32(reader.GetOrdinal("MaNhatKy")),
+                ThoiDiemXayRa = reader.GetDateTime(reader.GetOrdinal("ThoiDiemXayRa")),
+                HanhDong = reader.GetString(reader.GetOrdinal("HanhDong")),
+                TacNhan = reader.GetString(reader.GetOrdinal("TacNhan")),
+                DoiTuongBiTacDong = reader.GetString(reader.GetOrdinal("DoiTuongBiTacDong")),
+                Metadata = reader.IsDBNull(reader.GetOrdinal("Metadata"))
+                    ? null
+                    : reader.GetString(reader.GetOrdinal("Metadata")),
+                DiaChiIp = reader.GetString(reader.GetOrdinal("DiaChiIp"))
+            };
         }
     }
 }

@@ -1,25 +1,22 @@
 using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System.Collections.Generic;
 
 namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 {
     internal class NhatKyHoatDongService
     {
-        readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
-
-        public NhatKyHoatDongService(NhatKyHoatDongRepository nhatKyHoatDongRepository)
-        {
-            _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
-        }
-
         public List<NhatKyHoatDongModel> GetAll(string? tuKhoa)
         {
-            return _nhatKyHoatDongRepository.GetAll(tuKhoa);
+            using UnitOfWork uow = new UnitOfWork();
+            return new NhatKyHoatDongRepository().GetAll(uow, tuKhoa);
         }
 
         public void Create(CreateNhatKyHoatDongDto dto)
         {
-            _nhatKyHoatDongRepository.Create(dto);
+            using UnitOfWork uow = new UnitOfWork();
+            new NhatKyHoatDongRepository().Create(uow, dto);
+            uow.Commit();
         }
     }
 }

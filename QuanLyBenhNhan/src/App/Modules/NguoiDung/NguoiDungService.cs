@@ -2,6 +2,7 @@ using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
 using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
 using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Net.Mail;
@@ -12,25 +13,22 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
     internal class NguoiDungService
     {
         readonly NguoiDungRepository _nguoiDungRepository;
-        readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
 
-        public NguoiDungService(
-            NguoiDungRepository nguoiDungRepository,
-            NhatKyHoatDongRepository nhatKyHoatDongRepository
-        )
+        public NguoiDungService(NguoiDungRepository nguoiDungRepository)
         {
             _nguoiDungRepository = nguoiDungRepository;
-            _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
         }
 
         public List<NguoiDungModel> GetAll(string? tuKhoa = null)
         {
-            return _nguoiDungRepository.GetAll(tuKhoa);
+            using UnitOfWork uow = new UnitOfWork();
+            return _nguoiDungRepository.GetAll(uow, tuKhoa);
         }
 
         public NguoiDungModel GetByMaNguoiDung(int maNguoiDung)
         {
-            return _nguoiDungRepository.GetByMaNguoiDung(maNguoiDung)
+            using UnitOfWork uow = new UnitOfWork();
+            return _nguoiDungRepository.GetByMaNguoiDung(uow, maNguoiDung)
                 ?? throw new ArgumentException($"Người dùng {maNguoiDung} không tồn tại");
         }
 
@@ -44,15 +42,32 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                 RequireMaVaiTro(dto.MaVaiTro)
             );
 
-            var (maNguoiDungMoi, ngayTao) = _nguoiDungRepository.Create(normalized);
+            using UnitOfWork uow = new UnitOfWork();
 
-            GhiNhatKy(
-                ngayTao,
-                "Thêm người dùng",
-                "NguoiDung",
-                $"Người dùng {TenTacNhan()} đã thêm người dùng mới (mã người dùng: {maNguoiDungMoi}, tên đăng nhập: {normalized.TenDangNhap}, họ tên: {normalized.HoTenNguoiDung})",
-                new { MaNguoiDung = maNguoiDungMoi, normalized.TenDangNhap, normalized.HoTenNguoiDung, normalized.Email, normalized.MaVaiTro }
-            );
+            var (maNguoiDungMoi, ngayTao) = _nguoiDungRepository.Create(uow, normalized);
+
+            string tenTacNhan = LoginSession.Current.MaNguoiDung == 0
+                ? "Hệ thống"
+                : $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
+            string maTacNhan = LoginSession.Current.MaNguoiDung != 0
+                ? LoginSession.Current.MaNguoiDung.ToString()
+                : "Hệ thống";
+
+            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            {
+                ThoiDiemXayRa = ngayTao,
+                HanhDong = "Thêm người dùng",
+                TacNhan = maTacNhan,
+                DoiTuongBiTacDong = "NguoiDung",
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    MoTa = $"Người dùng {tenTacNhan} đã thêm người dùng mới (mã người dùng: {maNguoiDungMoi}, tên đăng nhập: {normalized.TenDangNhap}, họ tên: {normalized.HoTenNguoiDung})",
+                    ChiTiet = new { MaNguoiDung = maNguoiDungMoi, normalized.TenDangNhap, normalized.HoTenNguoiDung, normalized.Email, normalized.MaVaiTro }
+                }),
+                DiaChiIp = NetworkHelper.GetLocalIp()
+            });
+
+            uow.Commit();
         }
 
         public void Update(UpdateNguoiDungDto dto)
@@ -64,58 +79,62 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                 RequireMaVaiTro(dto.MaVaiTro)
             );
 
-            DateTime ngaySua = _nguoiDungRepository.Update(normalized);
+            using UnitOfWork uow = new UnitOfWork();
 
-            GhiNhatKy(
-                ngaySua,
-                "Sửa người dùng",
-                "NguoiDung",
-                $"Người dùng {TenTacNhan()} đã sửa người dùng (mã người dùng: {normalized.MaNguoiDung}, họ tên: {normalized.HoTenNguoiDung})",
-                new { normalized.MaNguoiDung, normalized.HoTenNguoiDung, normalized.Email, normalized.MaVaiTro }
-            );
+            DateTime ngaySua = _nguoiDungRepository.Update(uow, normalized);
+
+            string tenTacNhan = LoginSession.Current.MaNguoiDung == 0
+                ? "Hệ thống"
+                : $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
+            string maTacNhan = LoginSession.Current.MaNguoiDung != 0
+                ? LoginSession.Current.MaNguoiDung.ToString()
+                : "Hệ thống";
+
+            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            {
+                ThoiDiemXayRa = ngaySua,
+                HanhDong = "Sửa người dùng",
+                TacNhan = maTacNhan,
+                DoiTuongBiTacDong = "NguoiDung",
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    MoTa = $"Người dùng {tenTacNhan} đã sửa người dùng (mã người dùng: {normalized.MaNguoiDung}, họ tên: {normalized.HoTenNguoiDung})",
+                    ChiTiet = new { normalized.MaNguoiDung, normalized.HoTenNguoiDung, normalized.Email, normalized.MaVaiTro }
+                }),
+                DiaChiIp = NetworkHelper.GetLocalIp()
+            });
+
+            uow.Commit();
         }
 
         public void Delete(int maNguoiDung)
         {
-            DateTime ngaySua = _nguoiDungRepository.Delete(maNguoiDung);
+            using UnitOfWork uow = new UnitOfWork();
 
-            GhiNhatKy(
-                ngaySua,
-                "Xóa người dùng",
-                "NguoiDung",
-                $"Người dùng {TenTacNhan()} đã xóa người dùng (mã người dùng: {maNguoiDung})",
-                new { MaNguoiDung = maNguoiDung }
-            );
-        }
+            DateTime ngayXoa = _nguoiDungRepository.Delete(uow, maNguoiDung);
 
-        private void GhiNhatKy(DateTime thoiDiem, string hanhDong, string doiTuong, string moTa, object? metadata)
-        {
-            _nhatKyHoatDongRepository.Create(new CreateNhatKyHoatDongDto
-            {
-                ThoiDiemXayRa = thoiDiem,
-                HanhDong = hanhDong,
-                TacNhan = MaTacNhan(),
-                DoiTuongBiTacDong = doiTuong,
-                Metadata = JsonSerializer.Serialize(new { MoTa = moTa, ChiTiet = metadata }),
-                DiaChiIp = NetworkHelper.GetLocalIp()
-            });
-        }
-
-        private static string TenTacNhan()
-        {
-            if (LoginSession.Current.MaNguoiDung == 0)
-            {
-                return "Hệ thống";
-            }
-
-            return $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
-        }
-
-        private static string MaTacNhan()
-        {
-            return LoginSession.Current.MaNguoiDung != 0
+            string tenTacNhan = LoginSession.Current.MaNguoiDung == 0
+                ? "Hệ thống"
+                : $"{LoginSession.Current.HoTenNguoiDung} (mã: {LoginSession.Current.MaNguoiDung})";
+            string maTacNhan = LoginSession.Current.MaNguoiDung != 0
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
+
+            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            {
+                ThoiDiemXayRa = ngayXoa,
+                HanhDong = "Xóa người dùng",
+                TacNhan = maTacNhan,
+                DoiTuongBiTacDong = "NguoiDung",
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    MoTa = $"Người dùng {tenTacNhan} đã xóa người dùng (mã người dùng: {maNguoiDung})",
+                    ChiTiet = new { MaNguoiDung = maNguoiDung }
+                }),
+                DiaChiIp = NetworkHelper.GetLocalIp()
+            });
+
+            uow.Commit();
         }
 
         private static string RequireText(string value, string fieldName)

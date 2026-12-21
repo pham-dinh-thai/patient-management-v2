@@ -1,6 +1,3 @@
-using QuanLyBenhNhan.App.Database;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-
 namespace QuanLyBenhNhan.App.Modules.NguoiDung
 {
     internal static class NguoiDungFactory
@@ -12,12 +9,12 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
 
         public static NguoiDungService CreateService()
         {
-            return new NguoiDungService(CreateRepository(), NhatKyHoatDongFactory.CreateRepository());
+            return new NguoiDungService(CreateRepository());
         }
 
         public static NguoiDungRepository CreateRepository()
         {
-            return new NguoiDungRepository(new DatabaseConnection());
+            return new NguoiDungRepository();
         }
     }
 }

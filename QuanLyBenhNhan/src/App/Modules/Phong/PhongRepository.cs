@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.Phong.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
@@ -8,20 +8,9 @@ namespace QuanLyBenhNhan.App.Modules.Phong
 {
     internal class PhongRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
-
-        public PhongRepository(DatabaseConnection databaseConnection)
-        {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<PhongModel> GetAll(string? tuKhoa = null)
+        public List<PhongModel> GetAll(UnitOfWork uow, string? tuKhoa = null)
         {
             bool coTuKhoa = !string.IsNullOrWhiteSpace(tuKhoa);
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 $"""
@@ -33,7 +22,8 @@ namespace QuanLyBenhNhan.App.Modules.Phong
                 {(coTuKhoa ? "AND (CAST(P.MaPhong AS NVARCHAR(20)) LIKE @TuKhoa OR P.TenPhong LIKE @TuKhoa OR K.TenKhoa LIKE @TuKhoa)" : "")}
                 ORDER BY P.MaPhong DESC
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             if (coTuKhoa)
@@ -52,12 +42,8 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             return list;
         }
 
-        public PhongModel? GetByMaPhong(int maPhong)
+        public PhongModel? GetByMaPhong(UnitOfWork uow, int maPhong)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT P.MaPhong, P.MaKhoa, K.TenKhoa, P.TenPhong, P.LoaiPhong, P.SucChua,
@@ -66,7 +52,8 @@ namespace QuanLyBenhNhan.App.Modules.Phong
                 INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
                 WHERE P.MaPhong = @MaPhong AND P.DaXoa = 0 AND K.DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = maPhong;
@@ -81,15 +68,11 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             return Map(reader);
         }
 
-        public (int MaPhong, DateTime NgayTao) Create(CreatePhongDto dto)
+        public (int MaPhong, DateTime NgayTao) Create(UnitOfWork uow, CreatePhongDto dto)
         {
-            KiemTraKhoa(dto.MaKhoa);
+            KiemTraKhoa(uow, dto.MaKhoa);
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -97,7 +80,8 @@ namespace QuanLyBenhNhan.App.Modules.Phong
                 OUTPUT INSERTED.MaPhong
                 VALUES (@MaKhoa, @TenPhong, @LoaiPhong, @SucChua, @NgayTao)
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = dto.MaKhoa;
@@ -113,11 +97,11 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             return (maPhong, now);
         }
 
-        public DateTime Update(UpdatePhongDto dto)
+        public DateTime Update(UnitOfWork uow, UpdatePhongDto dto)
         {
-            KiemTraKhoa(dto.MaKhoa);
+            KiemTraKhoa(uow, dto.MaKhoa);
 
-            PhongModel? phongModel = GetByMaPhong(dto.MaPhong);
+            PhongModel? phongModel = GetByMaPhong(uow, dto.MaPhong);
 
             if (phongModel is null)
             {
@@ -125,10 +109,6 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             }
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -140,7 +120,8 @@ namespace QuanLyBenhNhan.App.Modules.Phong
                     NgaySua = @NgaySua
                 WHERE MaPhong = @MaPhong AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = phongModel.MaPhong;
@@ -157,9 +138,9 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             return now;
         }
 
-        public DateTime Delete(int maPhong)
+        public DateTime Delete(UnitOfWork uow, int maPhong)
         {
-            PhongModel? phongModel = GetByMaPhong(maPhong);
+            PhongModel? phongModel = GetByMaPhong(uow, maPhong);
 
             if (phongModel is null)
             {
@@ -167,10 +148,6 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             }
 
             DateTime now = DateTime.UtcNow;
-
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
@@ -180,7 +157,8 @@ namespace QuanLyBenhNhan.App.Modules.Phong
                     NgaySua = @NgaySua
                 WHERE MaPhong = @MaPhong AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = phongModel.MaPhong;
@@ -192,18 +170,15 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             return now;
         }
 
-        private void KiemTraKhoa(int maKhoa)
+        private static void KiemTraKhoa(UnitOfWork uow, int maKhoa)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT COUNT(1) FROM Khoa
                 WHERE MaKhoa = @MaKhoa AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = maKhoa;

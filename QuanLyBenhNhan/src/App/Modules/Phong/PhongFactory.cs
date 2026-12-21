@@ -1,6 +1,3 @@
-using QuanLyBenhNhan.App.Database;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-
 namespace QuanLyBenhNhan.App.Modules.Phong
 {
     internal static class PhongFactory
@@ -12,12 +9,12 @@ namespace QuanLyBenhNhan.App.Modules.Phong
 
         public static PhongService CreateService()
         {
-            return new PhongService(CreateRepository(), NhatKyHoatDongFactory.CreateService());
+            return new PhongService(CreateRepository());
         }
 
         public static PhongRepository CreateRepository()
         {
-            return new PhongRepository(new DatabaseConnection());
+            return new PhongRepository();
         }
     }
 }

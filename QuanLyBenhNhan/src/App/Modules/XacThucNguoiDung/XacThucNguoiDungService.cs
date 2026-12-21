@@ -1,6 +1,7 @@
 ﻿using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.App.Modules.NguoiDung;
 using QuanLyBenhNhan.App.Modules.XacThucNguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 
 namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
@@ -16,7 +17,9 @@ namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
 
         public void Login(LoginDto dto)
         {
-            NguoiDungModel? nguoiDungModel = _xacThucNguoiDungRepository.GetByTenDangNhap(dto.TenDangNhap);
+            using UnitOfWork uow = new UnitOfWork();
+
+            NguoiDungModel? nguoiDungModel = _xacThucNguoiDungRepository.GetByTenDangNhap(uow, dto.TenDangNhap);
 
             if (nguoiDungModel is null)
             {

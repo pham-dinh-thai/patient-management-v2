@@ -1,33 +1,22 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
 {
     internal class VaiTroRepository
     {
-        readonly DatabaseConnection _databaseConnection;
-
-        public VaiTroRepository(DatabaseConnection databaseConnection)
+        public List<VaiTroModel> GetAll(UnitOfWork uow)
         {
-            _databaseConnection = databaseConnection;
-        }
-
-        public List<VaiTroModel> GetAll()
-        {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT * FROM VaiTro
                 WHERE DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             using SqlDataReader reader = sqlCommand.ExecuteReader();
@@ -41,18 +30,15 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
             return list;
         }
 
-        public VaiTroModel? GetByMaVaiTro(int maVaiTro)
+        public VaiTroModel? GetByMaVaiTro(UnitOfWork uow, int maVaiTro)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT * FROM VaiTro
                 WHERE MaVaiTro = @MaVaiTro AND DaXoa = 0
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = maVaiTro;
@@ -67,84 +53,92 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
             return Map(reader);
         }
 
-        public void Create(CreateVaiTroDto dto)
+        public (int MaVaiTro, DateTime NgayTao) Create(UnitOfWork uow, CreateVaiTroDto dto)
         {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
+            DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
-                INSERT INTO VaiTro (TenVaiTro)
-                VALUES (@TenVaiTro)
-                """, 
-                conn
+                INSERT INTO VaiTro (TenVaiTro, NgayTao)
+                OUTPUT INSERTED.MaVaiTro
+                VALUES (@TenVaiTro, @NgayTao)
+                """,
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@TenVaiTro", System.Data.SqlDbType.NVarChar).Value = dto.TenVaiTro;
+            sqlCommand.Parameters.Add("@NgayTao", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            int maVaiTro = (int)sqlCommand.ExecuteScalar()!;
+
+            return (maVaiTro, now);
         }
 
-        public void Update(UpdateVaiTroDto dto)
+        public DateTime Update(UnitOfWork uow, UpdateVaiTroDto dto)
         {
-            VaiTroModel? vaiTroModel = GetByMaVaiTro(dto.MaVaiTro);
+            VaiTroModel? vaiTroModel = GetByMaVaiTro(uow, dto.MaVaiTro);
 
             if (vaiTroModel is null)
             {
                 throw new ArgumentException($"Vai trò {dto.MaVaiTro} không tồn tại");
             }
 
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
+            DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 UPDATE VaiTro
                 SET TenVaiTro = @TenVaiTro,
-                    NgaySua = SYSDATETIME()
+                    NgaySua = @NgaySua
                 WHERE MaVaiTro = @MaVaiTro
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = vaiTroModel.MaVaiTro;
             sqlCommand.Parameters.Add("@TenVaiTro", System.Data.SqlDbType.NVarChar).Value = dto.TenVaiTro;
+            sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
             sqlCommand.ExecuteNonQuery();
+
+            return now;
         }
 
-        public void Delete(int maVaiTro)
+        public DateTime Delete(UnitOfWork uow, int maVaiTro)
         {
-            VaiTroModel? vaiTroModel = GetByMaVaiTro(maVaiTro);
+            VaiTroModel? vaiTroModel = GetByMaVaiTro(uow, maVaiTro);
 
             if (vaiTroModel is null)
             {
                 throw new ArgumentException($"Vai trò {maVaiTro} không tồn tại");
             }
 
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
+            DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 UPDATE VaiTro
                 SET DaXoa = 1,
-                    DaXoaVaoThoiDiem = SYSDATETIME(),
-                    NgaySua = SYSDATETIME()
+                    DaXoaVaoThoiDiem = @DaXoaVaoThoiDiem,
+                    NgaySua = @NgaySua
                 WHERE MaVaiTro = @MaVaiTro
                 """,
-                conn
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = vaiTroModel.MaVaiTro;
+            sqlCommand.Parameters.Add("@DaXoaVaoThoiDiem", System.Data.SqlDbType.DateTime2).Value = now;
+            sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
             sqlCommand.ExecuteNonQuery();
+
+            return now;
         }
 
-        private VaiTroModel Map(SqlDataReader reader)
+        private static VaiTroModel Map(SqlDataReader reader)
         {
             return new VaiTroModel
             {
@@ -155,6 +149,6 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
                 NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
                 NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
             };
-        } 
+        }
     }
 }

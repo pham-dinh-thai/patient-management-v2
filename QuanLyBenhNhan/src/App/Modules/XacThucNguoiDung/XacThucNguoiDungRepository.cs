@@ -1,33 +1,20 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Database;
 using QuanLyBenhNhan.App.Modules.NguoiDung;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using QuanLyBenhNhan.src.App.Common;
 
 namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
 {
     internal class XacThucNguoiDungRepository
     {
-        private readonly DatabaseConnection _databaseConnection;
-
-        public XacThucNguoiDungRepository(DatabaseConnection databaseConnection)
+        public NguoiDungModel? GetByTenDangNhap(UnitOfWork uow, string tenDangNhap)
         {
-            _databaseConnection = databaseConnection;
-        }
-
-        public NguoiDungModel? GetByTenDangNhap(string tenDangNhap)
-        {
-            using SqlConnection conn = _databaseConnection.GetConnection();
-
-            conn.Open();
-            
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 SELECT * FROM NguoiDung
                 WHERE TenDangNhap = @TenDangNhap
-                """, 
-                conn
+                """,
+                uow.Connection,
+                uow.Transaction
             );
 
             sqlCommand.Parameters.Add("@TenDangNhap", System.Data.SqlDbType.NVarChar).Value = tenDangNhap;
@@ -42,7 +29,7 @@ namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
             return Map(reader);
         }
 
-        private NguoiDungModel Map(SqlDataReader reader)
+        private static NguoiDungModel Map(SqlDataReader reader)
         {
             return new NguoiDungModel
             {
