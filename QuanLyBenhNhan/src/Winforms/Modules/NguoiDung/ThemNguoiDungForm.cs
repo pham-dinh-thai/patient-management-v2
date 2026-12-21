@@ -1,6 +1,8 @@
-using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
-using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung;
-using QuanLyBenhNhan.App.Modules.NguoiDung;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -23,7 +25,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.NguoiDung
 
         private void ThemNguoiDungForm_Load(object sender, EventArgs e)
         {
-            var danhSachVaiTro = _vaiTroController.GetAll();
+            var danhSachVaiTro = _vaiTroController.GetAll().Select(x => x.ToQuanLyVaiTroReadModel()).ToList();
 
             comboBoxVaiTro.DataSource = danhSachVaiTro;
             comboBoxVaiTro.DisplayMember = "TenVaiTro";

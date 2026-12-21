@@ -1,4 +1,6 @@
-using QuanLyBenhNhan.App.Modules.BenhNhan;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -42,7 +44,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.BenhNhan
         {
             try
             {
-                dataGridViewBenhNhan.DataSource = _benhNhanController.GetAll(tuKhoa);
+                dataGridViewBenhNhan.DataSource = _benhNhanController.GetAll(tuKhoa).Select(x => x.ToQuanLyBenhNhanReadModel()).ToList();
             }
             catch (ArgumentException ex)
             {
@@ -67,12 +69,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.BenhNhan
 
         private void buttonSua_Click(object sender, EventArgs e)
         {
-            if (dataGridViewBenhNhan.CurrentRow?.DataBoundItem is not BenhNhanModel benhNhan)
+            if (dataGridViewBenhNhan.CurrentRow?.DataBoundItem is not QuanLyBenhNhanReadModel benhNhan)
             {
                 return;
             }
 
-            using var form = new SuaBenhNhanForm(benhNhan);
+            using var form = new SuaBenhNhanForm(benhNhan.ToChiTietBenhNhanReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
@@ -82,7 +84,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.BenhNhan
 
         private void buttonXoa_Click(object sender, EventArgs e)
         {
-            if (dataGridViewBenhNhan.CurrentRow?.DataBoundItem is not BenhNhanModel benhNhan)
+            if (dataGridViewBenhNhan.CurrentRow?.DataBoundItem is not QuanLyBenhNhanReadModel benhNhan)
             {
                 return;
             }

@@ -1,34 +1,29 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.DichVu.Dtos;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.DichVu.Dtos;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace QuanLyBenhNhan.App.Modules.DichVu
+namespace QuanLyBenhNhan.src.App.Modules.DichVu
 {
     internal class DichVuService
     {
         private readonly DichVuRepository _dichVuRepository;
+        private readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
 
-        public DichVuService(DichVuRepository dichVuRepository)
+        public DichVuService(DichVuRepository dichVuRepository, NhatKyHoatDongRepository nhatKyHoatDongRepository)
         {
             _dichVuRepository = dichVuRepository;
+            _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
         }
 
         public List<DichVuModel> GetAll(string? tuKhoa = null)
         {
             using UnitOfWork uow = new UnitOfWork();
             return _dichVuRepository.GetAll(uow, tuKhoa);
-        }
-
-        public DichVuModel GetByMaDichVu(int maDichVu)
-        {
-            using UnitOfWork uow = new UnitOfWork();
-            return _dichVuRepository.GetByMaDichVu(uow, maDichVu)
-                ?? throw new ArgumentException($"Dịch vụ {maDichVu} không tồn tại");
         }
 
         public void Create(CreateDichVuDto dto)
@@ -44,7 +39,7 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayTao,
                 HanhDong = "Thêm dịch vụ",
@@ -74,7 +69,7 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngaySua,
                 HanhDong = "Sửa dịch vụ",
@@ -104,7 +99,7 @@ namespace QuanLyBenhNhan.App.Modules.DichVu
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayXoa,
                 HanhDong = "Xóa dịch vụ",

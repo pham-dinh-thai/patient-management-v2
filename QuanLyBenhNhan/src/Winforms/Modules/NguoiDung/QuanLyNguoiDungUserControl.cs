@@ -1,4 +1,6 @@
-using QuanLyBenhNhan.App.Modules.NguoiDung;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -39,7 +41,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.NguoiDung
 
         private void TaiDanhSachNguoiDung()
         {
-            dataGridViewNguoiDung.DataSource = _nguoiDungController.GetAll(textTimKiem.Text.Trim());
+            dataGridViewNguoiDung.DataSource = _nguoiDungController.GetAll(textTimKiem.Text.Trim()).Select(x => x.ToQuanLyNguoiDungReadModel()).ToList();
         }
 
         private void buttonTimKiem_Click(object sender, EventArgs e) => TaiDanhSachNguoiDung();
@@ -56,12 +58,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.NguoiDung
 
         private void buttonSuaNguoiDung_Click(object sender, EventArgs e)
         {
-            if (dataGridViewNguoiDung.CurrentRow?.DataBoundItem is not NguoiDungModel nguoiDung)
+            if (dataGridViewNguoiDung.CurrentRow?.DataBoundItem is not QuanLyNguoiDungReadModel nguoiDung)
             {
                 return;
             }
 
-            using var form = new SuaNguoiDungForm(nguoiDung);
+            using var form = new SuaNguoiDungForm(nguoiDung.ToChiTietNguoiDungReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
@@ -71,7 +73,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.NguoiDung
 
         private void buttonXoaNguoiDung_Click(object sender, EventArgs e)
         {
-            if (dataGridViewNguoiDung.CurrentRow?.DataBoundItem is not NguoiDungModel nguoiDung)
+            if (dataGridViewNguoiDung.CurrentRow?.DataBoundItem is not QuanLyNguoiDungReadModel nguoiDung)
             {
                 return;
             }

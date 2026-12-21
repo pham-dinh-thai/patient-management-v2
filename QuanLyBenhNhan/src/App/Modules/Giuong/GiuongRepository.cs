@@ -1,10 +1,12 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Modules.Giuong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Giuong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa;
+using QuanLyBenhNhan.src.App.Modules.Phong;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.Giuong
+namespace QuanLyBenhNhan.src.App.Modules.Giuong
 {
     internal class GiuongRepository
     {
@@ -37,37 +39,32 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             List<GiuongModel> list = new List<GiuongModel>();
             while (reader.Read())
             {
-                list.Add(Map(reader));
+                list.Add(new GiuongModel
+                {
+                    MaGiuong = reader.GetInt32(reader.GetOrdinal("MaGiuong")),
+                    Phong = new PhongModel
+                    {
+                        MaPhong = reader.GetInt32(reader.GetOrdinal("MaPhong")),
+                        TenPhong = reader.GetString(reader.GetOrdinal("TenPhong")),
+                        Khoa = new KhoaModel
+                        {
+                            TenKhoa = reader.GetString(reader.GetOrdinal("TenKhoa"))
+                        }
+                    },
+                    TenGiuong = reader.GetString(reader.GetOrdinal("TenGiuong")),
+                    LoaiGiuong = reader.IsDBNull(reader.GetOrdinal("LoaiGiuong")) ? null : reader.GetString(reader.GetOrdinal("LoaiGiuong")),
+                    GiaGiuong = reader.GetDecimal(reader.GetOrdinal("GiaGiuong")),
+                    TrangThai = reader.GetString(reader.GetOrdinal("TrangThai")),
+                    DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
+                    DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
+                        ? null
+                        : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
+                    NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
+                    NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
+                });
             }
 
             return list;
-        }
-
-        public GiuongModel? GetByMaGiuong(UnitOfWork uow, int maGiuong)
-        {
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                SELECT G.MaGiuong, G.MaPhong, P.TenPhong, K.TenKhoa, G.TenGiuong, G.LoaiGiuong,
-                       G.GiaGiuong, G.TrangThai, G.DaXoa, G.DaXoaVaoThoiDiem, G.NgayTao, G.NgaySua
-                FROM Giuong G
-                INNER JOIN Phong P ON P.MaPhong = G.MaPhong
-                INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
-                WHERE G.MaGiuong = @MaGiuong AND G.DaXoa = 0 AND P.DaXoa = 0 AND K.DaXoa = 0
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = maGiuong;
-
-            using SqlDataReader reader = sqlCommand.ExecuteReader();
-
-            if (!reader.Read())
-            {
-                return null;
-            }
-
-            return Map(reader);
         }
 
         public (int MaGiuong, DateTime NgayTao) Create(UnitOfWork uow, CreateGiuongDto dto)
@@ -103,13 +100,6 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
 
         public DateTime Update(UnitOfWork uow, UpdateGiuongDto dto)
         {
-            GiuongModel? giuongModel = GetByMaGiuong(uow, dto.MaGiuong);
-
-            if (giuongModel is null)
-            {
-                throw new ArgumentException($"Giường {dto.MaGiuong} không tồn tại");
-            }
-
             KiemTraSucChua(uow, dto.MaPhong, dto.MaGiuong);
             KiemTraTrungTen(uow, dto.MaPhong, dto.TenGiuong, dto.MaGiuong);
 
@@ -130,7 +120,7 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = giuongModel.MaGiuong;
+            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = dto.MaGiuong;
             sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = dto.MaPhong;
             sqlCommand.Parameters.Add("@TenGiuong", System.Data.SqlDbType.NVarChar).Value = dto.TenGiuong;
             sqlCommand.Parameters.Add("@LoaiGiuong", System.Data.SqlDbType.NVarChar).Value = string.IsNullOrWhiteSpace(dto.LoaiGiuong)
@@ -140,20 +130,16 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             sqlCommand.Parameters.Add("@TrangThai", System.Data.SqlDbType.NVarChar).Value = dto.TrangThai;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Giường {dto.MaGiuong} không tồn tại");
+            }
 
             return now;
         }
 
         public DateTime Delete(UnitOfWork uow, int maGiuong)
         {
-            GiuongModel? giuongModel = GetByMaGiuong(uow, maGiuong);
-
-            if (giuongModel is null)
-            {
-                throw new ArgumentException($"Giường {maGiuong} không tồn tại");
-            }
-
             DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
@@ -168,11 +154,14 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = giuongModel.MaGiuong;
+            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = maGiuong;
             sqlCommand.Parameters.Add("@DaXoaVaoThoiDiem", System.Data.SqlDbType.DateTime2).Value = now;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Giường {maGiuong} không tồn tại");
+            }
 
             return now;
         }
@@ -243,27 +232,6 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
             {
                 throw new ArgumentException($"Giường \"{tenGiuong}\" đã tồn tại trong phòng này");
             }
-        }
-
-        private static GiuongModel Map(SqlDataReader reader)
-        {
-            return new GiuongModel
-            {
-                MaGiuong = reader.GetInt32(reader.GetOrdinal("MaGiuong")),
-                MaPhong = reader.GetInt32(reader.GetOrdinal("MaPhong")),
-                TenPhong = reader.GetString(reader.GetOrdinal("TenPhong")),
-                TenKhoa = reader.GetString(reader.GetOrdinal("TenKhoa")),
-                TenGiuong = reader.GetString(reader.GetOrdinal("TenGiuong")),
-                LoaiGiuong = reader.IsDBNull(reader.GetOrdinal("LoaiGiuong")) ? null : reader.GetString(reader.GetOrdinal("LoaiGiuong")),
-                GiaGiuong = reader.GetDecimal(reader.GetOrdinal("GiaGiuong")),
-                TrangThai = reader.GetString(reader.GetOrdinal("TrangThai")),
-                DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
-                DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
-                    ? null
-                    : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
-                NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
-                NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
-            };
         }
     }
 }

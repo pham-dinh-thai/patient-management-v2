@@ -1,4 +1,6 @@
-namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+
+namespace QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung
 {
     internal static class PhanQuyenNguoiDungFactory
     {
@@ -9,7 +11,7 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
 
         public static VaiTroService CreateService()
         {
-            return new VaiTroService(CreateRepository());
+            return new VaiTroService(CreateRepository(), NhatKyHoatDongFactory.CreateRepository());
         }
 
         public static VaiTroRepository CreateRepository()

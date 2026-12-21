@@ -1,6 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.XacThucNguoiDung;
+using QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung;
+using QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien;
 using System;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
@@ -15,8 +17,19 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
 
         private void buttonTiepNhanBenhNhan_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Chức năng đang phát triển.", "Thông báo",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MoTrang(new QuanLyPhieuNhapVienUserControl());
+        }
+
+        private void MoTrang(UserControl trang)
+        {
+            foreach (Control cu in panelNoiDung.Controls.Cast<Control>().ToList())
+            {
+                panelNoiDung.Controls.Remove(cu);
+                cu.Dispose();
+            }
+
+            trang.Dock = DockStyle.Fill;
+            panelNoiDung.Controls.Add(trang);
         }
 
         private void buttonDangXuat_Click(object? sender, EventArgs e)

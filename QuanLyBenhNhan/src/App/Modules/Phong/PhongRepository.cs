@@ -1,10 +1,11 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Modules.Phong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa;
+using QuanLyBenhNhan.src.App.Modules.Phong.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.Phong
+namespace QuanLyBenhNhan.src.App.Modules.Phong
 {
     internal class PhongRepository
     {
@@ -36,42 +37,31 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             List<PhongModel> list = new List<PhongModel>();
             while (reader.Read())
             {
-                list.Add(Map(reader));
+                list.Add(new PhongModel
+                {
+                    MaPhong = reader.GetInt32(reader.GetOrdinal("MaPhong")),
+                    Khoa = new KhoaModel
+                    {
+                        MaKhoa = reader.GetInt32(reader.GetOrdinal("MaKhoa")),
+                        TenKhoa = reader.GetString(reader.GetOrdinal("TenKhoa"))
+                    },
+                    TenPhong = reader.GetString(reader.GetOrdinal("TenPhong")),
+                    LoaiPhong = reader.IsDBNull(reader.GetOrdinal("LoaiPhong")) ? null : reader.GetString(reader.GetOrdinal("LoaiPhong")),
+                    SucChua = reader.GetInt32(reader.GetOrdinal("SucChua")),
+                    DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
+                    DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
+                        ? null
+                        : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
+                    NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
+                    NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
+                });
             }
 
             return list;
         }
 
-        public PhongModel? GetByMaPhong(UnitOfWork uow, int maPhong)
-        {
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                SELECT P.MaPhong, P.MaKhoa, K.TenKhoa, P.TenPhong, P.LoaiPhong, P.SucChua,
-                       P.DaXoa, P.DaXoaVaoThoiDiem, P.NgayTao, P.NgaySua
-                FROM Phong P
-                INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
-                WHERE P.MaPhong = @MaPhong AND P.DaXoa = 0 AND K.DaXoa = 0
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = maPhong;
-
-            using SqlDataReader reader = sqlCommand.ExecuteReader();
-
-            if (!reader.Read())
-            {
-                return null;
-            }
-
-            return Map(reader);
-        }
-
         public (int MaPhong, DateTime NgayTao) Create(UnitOfWork uow, CreatePhongDto dto)
         {
-            KiemTraKhoa(uow, dto.MaKhoa);
-
             DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
@@ -99,15 +89,6 @@ namespace QuanLyBenhNhan.App.Modules.Phong
 
         public DateTime Update(UnitOfWork uow, UpdatePhongDto dto)
         {
-            KiemTraKhoa(uow, dto.MaKhoa);
-
-            PhongModel? phongModel = GetByMaPhong(uow, dto.MaPhong);
-
-            if (phongModel is null)
-            {
-                throw new ArgumentException($"Phòng {dto.MaPhong} không tồn tại");
-            }
-
             DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
@@ -124,7 +105,7 @@ namespace QuanLyBenhNhan.App.Modules.Phong
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = phongModel.MaPhong;
+            sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = dto.MaPhong;
             sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = dto.MaKhoa;
             sqlCommand.Parameters.Add("@TenPhong", System.Data.SqlDbType.NVarChar).Value = dto.TenPhong;
             sqlCommand.Parameters.Add("@LoaiPhong", System.Data.SqlDbType.NVarChar).Value = string.IsNullOrWhiteSpace(dto.LoaiPhong)
@@ -133,20 +114,16 @@ namespace QuanLyBenhNhan.App.Modules.Phong
             sqlCommand.Parameters.Add("@SucChua", System.Data.SqlDbType.Int).Value = dto.SucChua;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Phòng {dto.MaPhong} không tồn tại");
+            }
 
             return now;
         }
 
         public DateTime Delete(UnitOfWork uow, int maPhong)
         {
-            PhongModel? phongModel = GetByMaPhong(uow, maPhong);
-
-            if (phongModel is null)
-            {
-                throw new ArgumentException($"Phòng {maPhong} không tồn tại");
-            }
-
             DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
@@ -161,51 +138,16 @@ namespace QuanLyBenhNhan.App.Modules.Phong
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = phongModel.MaPhong;
+            sqlCommand.Parameters.Add("@MaPhong", System.Data.SqlDbType.Int).Value = maPhong;
             sqlCommand.Parameters.Add("@DaXoaVaoThoiDiem", System.Data.SqlDbType.DateTime2).Value = now;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Phòng {maPhong} không tồn tại");
+            }
 
             return now;
-        }
-
-        private static void KiemTraKhoa(UnitOfWork uow, int maKhoa)
-        {
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                SELECT COUNT(1) FROM Khoa
-                WHERE MaKhoa = @MaKhoa AND DaXoa = 0
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = maKhoa;
-
-            if ((int)sqlCommand.ExecuteScalar()! == 0)
-            {
-                throw new ArgumentException($"Khoa {maKhoa} không tồn tại hoặc đã bị xóa");
-            }
-        }
-
-        private static PhongModel Map(SqlDataReader reader)
-        {
-            return new PhongModel
-            {
-                MaPhong = reader.GetInt32(reader.GetOrdinal("MaPhong")),
-                MaKhoa = reader.GetInt32(reader.GetOrdinal("MaKhoa")),
-                TenKhoa = reader.GetString(reader.GetOrdinal("TenKhoa")),
-                TenPhong = reader.GetString(reader.GetOrdinal("TenPhong")),
-                LoaiPhong = reader.IsDBNull(reader.GetOrdinal("LoaiPhong")) ? null : reader.GetString(reader.GetOrdinal("LoaiPhong")),
-                SucChua = reader.GetInt32(reader.GetOrdinal("SucChua")),
-                DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
-                DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
-                    ? null
-                    : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
-                NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
-                NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
-            };
         }
     }
 }

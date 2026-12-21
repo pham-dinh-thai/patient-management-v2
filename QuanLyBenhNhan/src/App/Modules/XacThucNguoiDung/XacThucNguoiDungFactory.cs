@@ -1,4 +1,4 @@
-namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung
 {
     internal static class XacThucNguoiDungFactory
     {

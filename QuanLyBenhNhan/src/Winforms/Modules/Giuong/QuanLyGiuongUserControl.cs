@@ -1,4 +1,6 @@
-using QuanLyBenhNhan.App.Modules.Giuong;
+using QuanLyBenhNhan.src.App.Modules.Giuong;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -42,7 +44,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Giuong
         {
             try
             {
-                dataGridViewGiuong.DataSource = _giuongController.GetAll(tuKhoa);
+                dataGridViewGiuong.DataSource = _giuongController.GetAll(tuKhoa).Select(x => x.ToQuanLyGiuongReadModel()).ToList();
             }
             catch (ArgumentException ex)
             {
@@ -67,12 +69,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.Giuong
 
         private void buttonSuaGiuong_Click(object sender, EventArgs e)
         {
-            if (dataGridViewGiuong.CurrentRow?.DataBoundItem is not GiuongModel giuong)
+            if (dataGridViewGiuong.CurrentRow?.DataBoundItem is not QuanLyGiuongReadModel giuong)
             {
                 return;
             }
 
-            using var form = new SuaGiuongForm(giuong);
+            using var form = new SuaGiuongForm(giuong.ToChiTietGiuongReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
@@ -82,7 +84,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Giuong
 
         private void buttonXoaGiuong_Click(object sender, EventArgs e)
         {
-            if (dataGridViewGiuong.CurrentRow?.DataBoundItem is not GiuongModel giuong)
+            if (dataGridViewGiuong.CurrentRow?.DataBoundItem is not QuanLyGiuongReadModel giuong)
             {
                 return;
             }

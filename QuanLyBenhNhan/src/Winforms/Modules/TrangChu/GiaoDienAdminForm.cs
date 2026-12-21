@@ -1,5 +1,5 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.XacThucNguoiDung;
+using QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung;
 using QuanLyBenhNhan.Winforms.Modules.Khoa;
 using QuanLyBenhNhan.Winforms.Modules.NguoiDung;
 using QuanLyBenhNhan.Winforms.Modules.NhatKyHoatDong;
@@ -9,6 +9,7 @@ using QuanLyBenhNhan.Winforms.Modules.Giuong;
 using QuanLyBenhNhan.Winforms.Modules.DichVu;
 using QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan;
 using QuanLyBenhNhan.Winforms.Modules.BenhNhan;
+using QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien;
 using System;
 using System.Linq;
 using System.Windows.Forms;
@@ -78,6 +79,11 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private void buttonQuanLyBenhNhan_Click(object sender, EventArgs e)
         {
             MoTrang(new QuanLyBenhNhanUserControl());
+        }
+
+        private void buttonQuanLyPhieuNhapVien_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyPhieuNhapVienUserControl());
         }
     }
 }

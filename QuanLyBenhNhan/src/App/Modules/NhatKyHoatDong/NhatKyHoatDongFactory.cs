@@ -1,4 +1,4 @@
-namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
+namespace QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong
 {
     internal static class NhatKyHoatDongFactory
     {
@@ -9,7 +9,12 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 
         public static NhatKyHoatDongService CreateService()
         {
-            return new NhatKyHoatDongService();
+            return new NhatKyHoatDongService(CreateRepository());
+        }
+
+        public static NhatKyHoatDongRepository CreateRepository()
+        {
+            return new NhatKyHoatDongRepository();
         }
     }
 }

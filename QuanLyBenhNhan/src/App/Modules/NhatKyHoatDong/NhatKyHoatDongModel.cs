@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
+namespace QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong
 {
     internal class NhatKyHoatDongModel
     {

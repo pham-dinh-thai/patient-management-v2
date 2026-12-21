@@ -1,8 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.Phong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Phong.Dtos;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.Phong
+namespace QuanLyBenhNhan.src.App.Modules.Phong
 {
     internal class PhongController
     {
@@ -15,35 +15,28 @@ namespace QuanLyBenhNhan.App.Modules.Phong
 
         public List<PhongModel> GetAll(string? tuKhoa = null)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             return _phongService.GetAll(tuKhoa);
         }
 
-        public PhongModel GetByMaPhong(int maPhong)
-        {
-            PermissionChecker.EnsureQuanTri();
-
-            return _phongService.GetByMaPhong(maPhong);
-        }
-
         public void Create(CreatePhongDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _phongService.Create(dto);
         }
 
         public void Update(UpdatePhongDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _phongService.Update(dto);
         }
 
         public void Delete(int maPhong)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _phongService.Delete(maPhong);
         }

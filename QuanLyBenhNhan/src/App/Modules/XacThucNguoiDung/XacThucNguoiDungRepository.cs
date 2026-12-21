@@ -1,8 +1,9 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Modules.NguoiDung;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
 using QuanLyBenhNhan.src.App.Common;
 
-namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung
 {
     internal class XacThucNguoiDungRepository
     {
@@ -10,7 +11,9 @@ namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
         {
             using SqlCommand sqlCommand = new SqlCommand(
                 """
-                SELECT * FROM NguoiDung
+                SELECT MaNguoiDung, HoTenNguoiDung, TenDangNhap, MatKhau, Email,
+                       DaXoa, DoiMatKhauLanDauSauKhiDangNhap, MaVaiTro
+                FROM NguoiDung
                 WHERE TenDangNhap = @TenDangNhap
                 """,
                 uow.Connection,
@@ -26,11 +29,6 @@ namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
                 return null;
             }
 
-            return Map(reader);
-        }
-
-        private static NguoiDungModel Map(SqlDataReader reader)
-        {
             return new NguoiDungModel
             {
                 MaNguoiDung = reader.GetInt32(reader.GetOrdinal("MaNguoiDung")),
@@ -39,11 +37,11 @@ namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
                 MatKhau = reader.GetString(reader.GetOrdinal("MatKhau")),
                 Email = reader.GetString(reader.GetOrdinal("Email")),
                 DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
-                DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem")) ? null : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
                 DoiMatKhauLanDauSauKhiDangNhap = reader.GetBoolean(reader.GetOrdinal("DoiMatKhauLanDauSauKhiDangNhap")),
-                MaVaiTro = reader.GetInt32(reader.GetOrdinal("MaVaiTro")),
-                NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
-                NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
+                VaiTro = new VaiTroModel
+                {
+                    MaVaiTro = reader.GetInt32(reader.GetOrdinal("MaVaiTro"))
+                }
             };
         }
     }

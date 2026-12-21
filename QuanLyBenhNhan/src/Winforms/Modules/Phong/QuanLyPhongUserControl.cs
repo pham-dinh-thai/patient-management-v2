@@ -1,4 +1,6 @@
-using QuanLyBenhNhan.App.Modules.Phong;
+using QuanLyBenhNhan.src.App.Modules.Phong;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -40,7 +42,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Phong
         {
             try
             {
-                dataGridViewPhong.DataSource = _phongController.GetAll(tuKhoa);
+                dataGridViewPhong.DataSource = _phongController.GetAll(tuKhoa).Select(x => x.ToQuanLyPhongReadModel()).ToList();
             }
             catch (ArgumentException ex)
             {
@@ -65,12 +67,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.Phong
 
         private void buttonSuaPhong_Click(object sender, EventArgs e)
         {
-            if (dataGridViewPhong.CurrentRow?.DataBoundItem is not PhongModel phong)
+            if (dataGridViewPhong.CurrentRow?.DataBoundItem is not QuanLyPhongReadModel phong)
             {
                 return;
             }
 
-            using var form = new SuaPhongForm(phong);
+            using var form = new SuaPhongForm(phong.ToChiTietPhongReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
@@ -80,7 +82,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Phong
 
         private void buttonXoaPhong_Click(object sender, EventArgs e)
         {
-            if (dataGridViewPhong.CurrentRow?.DataBoundItem is not PhongModel phong)
+            if (dataGridViewPhong.CurrentRow?.DataBoundItem is not QuanLyPhongReadModel phong)
             {
                 return;
             }

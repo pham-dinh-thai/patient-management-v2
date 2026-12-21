@@ -2,7 +2,7 @@ using QuanLyBenhNhan.App.Common;
 using System;
 using System.Linq;
 
-namespace QuanLyBenhNhan.App.Modules.Giuong.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.Giuong.Dtos
 {
     internal class UpdateGiuongDto
     {

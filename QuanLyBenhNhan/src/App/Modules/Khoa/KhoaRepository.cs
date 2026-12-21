@@ -1,10 +1,10 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Modules.Khoa.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.Khoa
+namespace QuanLyBenhNhan.src.App.Modules.Khoa
 {
     internal class KhoaRepository
     {
@@ -34,34 +34,21 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
             List<KhoaModel> list = new List<KhoaModel>();
             while (reader.Read())
             {
-                list.Add(Map(reader));
+                list.Add(new KhoaModel
+                {
+                    MaKhoa = reader.GetInt32(reader.GetOrdinal("MaKhoa")),
+                    TenKhoa = reader.GetString(reader.GetOrdinal("TenKhoa")),
+                    MoTa = reader.IsDBNull(reader.GetOrdinal("MoTa")) ? null : reader.GetString(reader.GetOrdinal("MoTa")),
+                    DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
+                    DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
+                        ? null
+                        : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
+                    NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
+                    NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
+                });
             }
 
             return list;
-        }
-
-        public KhoaModel? GetByMaKhoa(UnitOfWork uow, int maKhoa)
-        {
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                SELECT MaKhoa, TenKhoa, MoTa, DaXoa, DaXoaVaoThoiDiem, NgayTao, NgaySua
-                FROM Khoa
-                WHERE MaKhoa = @MaKhoa AND DaXoa = 0
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@MaKhoa", System.Data.SqlDbType.Int).Value = maKhoa;
-
-            using SqlDataReader reader = sqlCommand.ExecuteReader();
-
-            if (!reader.Read())
-            {
-                return null;
-            }
-
-            return Map(reader);
         }
 
         public (int MaKhoa, DateTime NgayTao) Create(UnitOfWork uow, CreateKhoaDto dto)
@@ -146,22 +133,6 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
             }
 
             return now;
-        }
-
-        private static KhoaModel Map(SqlDataReader reader)
-        {
-            return new KhoaModel
-            {
-                MaKhoa = reader.GetInt32(reader.GetOrdinal("MaKhoa")),
-                TenKhoa = reader.GetString(reader.GetOrdinal("TenKhoa")),
-                MoTa = reader.IsDBNull(reader.GetOrdinal("MoTa")) ? null : reader.GetString(reader.GetOrdinal("MoTa")),
-                DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
-                DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
-                    ? null
-                    : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
-                NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
-                NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
-            };
         }
     }
 }

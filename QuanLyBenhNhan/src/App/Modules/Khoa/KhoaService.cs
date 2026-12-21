@@ -1,21 +1,23 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.Khoa.Dtos;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa.Dtos;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace QuanLyBenhNhan.App.Modules.Khoa
+namespace QuanLyBenhNhan.src.App.Modules.Khoa
 {
     internal class KhoaService
     {
         private readonly KhoaRepository _khoaRepository;
+        private readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
 
-        public KhoaService(KhoaRepository khoaRepository)
+        public KhoaService(KhoaRepository khoaRepository, NhatKyHoatDongRepository nhatKyHoatDongRepository)
         {
             _khoaRepository = khoaRepository;
+            _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
         }
 
         public List<KhoaModel> GetAll(string? tuKhoa = null)
@@ -37,7 +39,7 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayTao,
                 HanhDong = "Thêm khoa",
@@ -67,7 +69,7 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngaySua,
                 HanhDong = "Sửa khoa",
@@ -97,7 +99,7 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayXoa,
                 HanhDong = "Xóa khoa",

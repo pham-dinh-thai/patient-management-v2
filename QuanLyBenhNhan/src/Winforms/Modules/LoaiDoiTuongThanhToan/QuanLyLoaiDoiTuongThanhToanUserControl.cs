@@ -1,4 +1,6 @@
-using QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan;
+using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -41,7 +43,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan
         {
             try
             {
-                dataGridViewLoai.DataSource = _loaiController.GetAll(tuKhoa);
+                dataGridViewLoai.DataSource = _loaiController.GetAll(tuKhoa).Select(x => x.ToQuanLyLoaiDoiTuongThanhToanReadModel()).ToList();
             }
             catch (ArgumentException ex)
             {
@@ -66,12 +68,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan
 
         private void buttonSua_Click(object sender, EventArgs e)
         {
-            if (dataGridViewLoai.CurrentRow?.DataBoundItem is not LoaiDoiTuongThanhToanModel loai)
+            if (dataGridViewLoai.CurrentRow?.DataBoundItem is not QuanLyLoaiDoiTuongThanhToanReadModel loai)
             {
                 return;
             }
 
-            using var form = new SuaLoaiDoiTuongThanhToanForm(loai);
+            using var form = new SuaLoaiDoiTuongThanhToanForm(loai.ToChiTietLoaiDoiTuongThanhToanReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
@@ -81,7 +83,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan
 
         private void buttonXoa_Click(object sender, EventArgs e)
         {
-            if (dataGridViewLoai.CurrentRow?.DataBoundItem is not LoaiDoiTuongThanhToanModel loai)
+            if (dataGridViewLoai.CurrentRow?.DataBoundItem is not QuanLyLoaiDoiTuongThanhToanReadModel loai)
             {
                 return;
             }

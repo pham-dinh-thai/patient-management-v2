@@ -1,6 +1,6 @@
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.Khoa
+namespace QuanLyBenhNhan.src.App.Modules.Khoa
 {
     internal class KhoaModel
     {

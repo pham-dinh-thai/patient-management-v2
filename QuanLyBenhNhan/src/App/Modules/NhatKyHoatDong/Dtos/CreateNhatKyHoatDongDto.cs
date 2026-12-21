@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos
 {
     internal class CreateNhatKyHoatDongDto
     {

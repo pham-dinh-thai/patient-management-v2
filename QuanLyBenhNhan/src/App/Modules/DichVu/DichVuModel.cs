@@ -1,6 +1,6 @@
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.DichVu
+namespace QuanLyBenhNhan.src.App.Modules.DichVu
 {
     internal class DichVuModel
     {

@@ -1,5 +1,6 @@
-using QuanLyBenhNhan.App.Modules.Khoa;
-using QuanLyBenhNhan.App.Modules.Khoa.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.src.App.Modules.Khoa.Dtos;
 using System;
 using System.Windows.Forms;
 
@@ -7,10 +8,10 @@ namespace QuanLyBenhNhan.Winforms.Modules.Khoa
 {
     public partial class SuaKhoaForm : Form
     {
-        private readonly KhoaModel _khoaModel;
+        private readonly ChiTietKhoaReadModel _khoaModel;
         private readonly KhoaController _khoaController = KhoaFactory.CreateController();
 
-        internal SuaKhoaForm(KhoaModel khoaModel)
+        internal SuaKhoaForm(ChiTietKhoaReadModel khoaModel)
         {
             InitializeComponent();
 

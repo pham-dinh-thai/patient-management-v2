@@ -1,8 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.Giuong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Giuong.Dtos;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.Giuong
+namespace QuanLyBenhNhan.src.App.Modules.Giuong
 {
     internal class GiuongController
     {
@@ -15,35 +15,28 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
 
         public List<GiuongModel> GetAll(string? tuKhoa = null)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
 
             return _giuongService.GetAll(tuKhoa);
         }
 
-        public GiuongModel GetByMaGiuong(int maGiuong)
-        {
-            PermissionChecker.EnsureQuanTri();
-
-            return _giuongService.GetByMaGiuong(maGiuong);
-        }
-
         public void Create(CreateGiuongDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _giuongService.Create(dto);
         }
 
         public void Update(UpdateGiuongDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _giuongService.Update(dto);
         }
 
         public void Delete(int maGiuong)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _giuongService.Delete(maGiuong);
         }

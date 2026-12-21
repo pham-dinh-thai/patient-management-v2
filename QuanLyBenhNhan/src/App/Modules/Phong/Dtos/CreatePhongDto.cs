@@ -1,7 +1,7 @@
 using QuanLyBenhNhan.App.Common;
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.Phong.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.Phong.Dtos
 {
     internal class CreatePhongDto
     {

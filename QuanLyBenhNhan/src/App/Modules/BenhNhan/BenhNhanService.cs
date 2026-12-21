@@ -1,34 +1,29 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.BenhNhan.Dtos;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace QuanLyBenhNhan.App.Modules.BenhNhan
+namespace QuanLyBenhNhan.src.App.Modules.BenhNhan
 {
     internal class BenhNhanService
     {
         private readonly BenhNhanRepository _benhNhanRepository;
+        private readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
 
-        public BenhNhanService(BenhNhanRepository benhNhanRepository)
+        public BenhNhanService(BenhNhanRepository benhNhanRepository, NhatKyHoatDongRepository nhatKyHoatDongRepository)
         {
             _benhNhanRepository = benhNhanRepository;
+            _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
         }
 
         public List<BenhNhanModel> GetAll(string? tuKhoa = null)
         {
             using UnitOfWork uow = new UnitOfWork();
             return _benhNhanRepository.GetAll(uow, tuKhoa);
-        }
-
-        public BenhNhanModel GetByMaBenhNhan(int maBenhNhan)
-        {
-            using UnitOfWork uow = new UnitOfWork();
-            return _benhNhanRepository.GetByMaBenhNhan(uow, maBenhNhan)
-                ?? throw new ArgumentException($"Bệnh nhân {maBenhNhan} không tồn tại");
         }
 
         public void Create(CreateBenhNhanDto dto)
@@ -44,7 +39,7 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayTao,
                 HanhDong = "Thêm bệnh nhân",
@@ -74,7 +69,7 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngaySua,
                 HanhDong = "Sửa bệnh nhân",
@@ -104,7 +99,7 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayXoa,
                 HanhDong = "Xóa bệnh nhân",

@@ -1,6 +1,7 @@
-using QuanLyBenhNhan.App.Modules.Giuong;
-using QuanLyBenhNhan.App.Modules.Giuong.Dtos;
-using QuanLyBenhNhan.App.Modules.Phong;
+using QuanLyBenhNhan.src.App.Modules.Giuong;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.src.App.Modules.Giuong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Phong;
 using System;
 using System.Linq;
 using System.Windows.Forms;
@@ -22,7 +23,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Giuong
         private void LoadDanhSachPhong()
         {
             comboBoxPhong.DataSource = _phongController.GetAll(null)
-                .Select(p => new { p.MaPhong, TenHienThi = $"{p.TenPhong} - {p.TenKhoa}" })
+                .Select(x => x.ToQuanLyPhongReadModel()).Select(p => new { p.MaPhong, TenHienThi = $"{p.TenPhong} - {p.TenKhoa}" })
                 .ToList();
             comboBoxPhong.DisplayMember = "TenHienThi";
             comboBoxPhong.ValueMember = "MaPhong";

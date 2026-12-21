@@ -1,6 +1,7 @@
-using QuanLyBenhNhan.App.Modules.Giuong;
-using QuanLyBenhNhan.App.Modules.Giuong.Dtos;
-using QuanLyBenhNhan.App.Modules.Phong;
+using QuanLyBenhNhan.src.App.Modules.Giuong;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.src.App.Modules.Giuong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Phong;
 using System;
 using System.Linq;
 using System.Windows.Forms;
@@ -9,11 +10,11 @@ namespace QuanLyBenhNhan.Winforms.Modules.Giuong
 {
     public partial class SuaGiuongForm : Form
     {
-        private readonly GiuongModel _giuongModel;
+        private readonly ChiTietGiuongReadModel _giuongModel;
         private readonly GiuongController _giuongController = GiuongFactory.CreateController();
         private readonly PhongController _phongController = PhongFactory.CreateController();
 
-        internal SuaGiuongForm(GiuongModel giuongModel)
+        internal SuaGiuongForm(ChiTietGiuongReadModel giuongModel)
         {
             InitializeComponent();
 
@@ -31,7 +32,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Giuong
         private void LoadDanhSachPhong()
         {
             comboBoxPhong.DataSource = _phongController.GetAll(null)
-                .Select(p => new { p.MaPhong, TenHienThi = $"{p.TenPhong} - {p.TenKhoa}" })
+                .Select(x => x.ToQuanLyPhongReadModel()).Select(p => new { p.MaPhong, TenHienThi = $"{p.TenPhong} - {p.TenKhoa}" })
                 .ToList();
             comboBoxPhong.DisplayMember = "TenHienThi";
             comboBoxPhong.ValueMember = "MaPhong";

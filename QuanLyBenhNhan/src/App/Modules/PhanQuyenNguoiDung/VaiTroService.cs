@@ -1,21 +1,23 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
-using QuanLyBenhNhan.App.Modules.NhatKyHoatDong.Dtos;
-using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung
 {
     internal class VaiTroService
     {
         readonly VaiTroRepository _vaiTroRepository;
+        private readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
 
-        public VaiTroService(VaiTroRepository vaiTroRepository)
+        public VaiTroService(VaiTroRepository vaiTroRepository, NhatKyHoatDongRepository nhatKyHoatDongRepository)
         {
             _vaiTroRepository = vaiTroRepository;
+            _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
         }
 
         public List<VaiTroModel> GetAll()
@@ -37,7 +39,7 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayTao,
                 HanhDong = "Thêm vai trò",
@@ -72,7 +74,7 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngaySua,
                 HanhDong = "Sửa vai trò",
@@ -102,7 +104,7 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
                 ? LoginSession.Current.MaNguoiDung.ToString()
                 : "Hệ thống";
 
-            new NhatKyHoatDongRepository().Create(uow, new CreateNhatKyHoatDongDto
+            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
             {
                 ThoiDiemXayRa = ngayXoa,
                 HanhDong = "Xóa vai trò",

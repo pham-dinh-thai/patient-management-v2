@@ -1,10 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
-using System.Text.RegularExpressions;
 
-namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung
 {
     internal class VaiTroModel
     {

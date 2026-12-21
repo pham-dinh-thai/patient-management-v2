@@ -114,3 +114,23 @@ CREATE TABLE BenhNhan (
     NgaySua DATETIME2 NULL
 );
 
+CREATE TABLE PhieuNhapVien (
+    MaPhieuNhapVien INT IDENTITY(1,1) PRIMARY KEY,
+    MaBenhNhan INT NOT NULL
+        FOREIGN KEY REFERENCES BenhNhan(MaBenhNhan),
+    MaLoaiDoiTuongThanhToan INT NOT NULL
+        FOREIGN KEY REFERENCES LoaiDoiTuongThanhToan(MaLoai),
+    MaGiuong INT NOT NULL
+        FOREIGN KEY REFERENCES Giuong(MaGiuong),
+    MaBacSi INT NOT NULL
+        FOREIGN KEY REFERENCES NguoiDung(MaNguoiDung),
+    NgayNhapVien DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    LyDoNhapVien NVARCHAR(255) NOT NULL,
+    ChanDoanSoBo NVARCHAR(255) NOT NULL,
+    GhiChu NVARCHAR(MAX) NULL,
+    DaHuy BIT NOT NULL DEFAULT 0,
+    DaHuyVaoThoiDiem DATETIME2 NULL,
+    LyDoHuy NVARCHAR(255) NULL,
+    NgayTao DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    NgaySua DATETIME2 NULL 
+);

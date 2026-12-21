@@ -1,7 +1,7 @@
 using QuanLyBenhNhan.App.Common;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
+namespace QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong
 {
     internal class NhatKyHoatDongController
     {
@@ -14,7 +14,7 @@ namespace QuanLyBenhNhan.App.Modules.NhatKyHoatDong
 
         public List<NhatKyHoatDongModel> GetAll(string? tuKhoa)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             return _nhatKyHoatDongService.GetAll(tuKhoa);
         }

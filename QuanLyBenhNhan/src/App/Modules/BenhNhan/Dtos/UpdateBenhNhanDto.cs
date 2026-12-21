@@ -2,7 +2,7 @@ using QuanLyBenhNhan.App.Common;
 using System;
 using System.Linq;
 
-namespace QuanLyBenhNhan.App.Modules.BenhNhan.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.BenhNhan.Dtos
 {
     internal class UpdateBenhNhanDto
     {

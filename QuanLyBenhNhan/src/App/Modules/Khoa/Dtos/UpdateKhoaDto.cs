@@ -1,6 +1,6 @@
-﻿using QuanLyBenhNhan.App.Common;
+using QuanLyBenhNhan.App.Common;
 
-namespace QuanLyBenhNhan.App.Modules.Khoa.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.Khoa.Dtos
 {
     internal class UpdateKhoaDto
     {

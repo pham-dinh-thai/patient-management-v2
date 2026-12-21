@@ -1,4 +1,4 @@
-using QuanLyBenhNhan.App.Modules.NguoiDung;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung;
 using System;
 using System.Collections.Generic;
 using System.Text;

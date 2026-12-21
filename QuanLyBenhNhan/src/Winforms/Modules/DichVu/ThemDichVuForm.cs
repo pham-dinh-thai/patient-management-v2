@@ -1,5 +1,5 @@
-using QuanLyBenhNhan.App.Modules.DichVu;
-using QuanLyBenhNhan.App.Modules.DichVu.Dtos;
+using QuanLyBenhNhan.src.App.Modules.DichVu;
+using QuanLyBenhNhan.src.App.Modules.DichVu.Dtos;
 using System;
 using System.Windows.Forms;
 

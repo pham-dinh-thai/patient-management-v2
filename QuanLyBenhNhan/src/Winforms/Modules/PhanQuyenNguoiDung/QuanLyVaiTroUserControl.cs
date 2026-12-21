@@ -1,4 +1,6 @@
-using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -34,11 +36,11 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhanQuyenNguoiDung
             if (!DesignMode) LoadData();
         }
 
-        private void LoadData() => dataGridViewVaiTro.DataSource = _vaiTroController.GetAll();
+        private void LoadData() => dataGridViewVaiTro.DataSource = _vaiTroController.GetAll().Select(x => x.ToQuanLyVaiTroReadModel()).ToList();
 
         private void buttonXoaVaiTro_Click(object sender, EventArgs e)
         {
-            if (dataGridViewVaiTro.CurrentRow?.DataBoundItem is not VaiTroModel vaiTro)
+            if (dataGridViewVaiTro.CurrentRow?.DataBoundItem is not QuanLyVaiTroReadModel vaiTro)
             {
                 return;
             }
@@ -72,12 +74,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhanQuyenNguoiDung
 
         private void buttonSuaVaiTro_Click(object sender, EventArgs e)
         {
-            if (dataGridViewVaiTro.CurrentRow?.DataBoundItem is not VaiTroModel vaiTro)
+            if (dataGridViewVaiTro.CurrentRow?.DataBoundItem is not QuanLyVaiTroReadModel vaiTro)
             {
                 return;
             }
 
-            using var form = new SuaVaiTroForm(vaiTro);
+            using var form = new SuaVaiTroForm(vaiTro.ToChiTietVaiTroReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {

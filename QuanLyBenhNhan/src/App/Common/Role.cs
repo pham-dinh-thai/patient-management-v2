@@ -7,6 +7,7 @@ namespace QuanLyBenhNhan.App.Common
     internal enum Role
     {
         QuanTri = 1,
-        NhanVienTiepNhan = 2
+        NhanVienTiepNhan = 2,
+        BacSi = 3
     }
 }

@@ -1,5 +1,6 @@
-using QuanLyBenhNhan.App.Modules.BenhNhan;
-using QuanLyBenhNhan.App.Modules.BenhNhan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan.Dtos;
 using System;
 using System.Windows.Forms;
 
@@ -7,10 +8,10 @@ namespace QuanLyBenhNhan.Winforms.Modules.BenhNhan
 {
     public partial class SuaBenhNhanForm : Form
     {
-        private readonly BenhNhanModel _benhNhanModel;
+        private readonly ChiTietBenhNhanReadModel _benhNhanModel;
         private readonly BenhNhanController _benhNhanController = BenhNhanFactory.CreateController();
 
-        internal SuaBenhNhanForm(BenhNhanModel benhNhanModel)
+        internal SuaBenhNhanForm(ChiTietBenhNhanReadModel benhNhanModel)
         {
             InitializeComponent();
 

@@ -1,5 +1,6 @@
-using QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan;
-using QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan.Dtos;
 using System;
 using System.Windows.Forms;
 
@@ -7,11 +8,11 @@ namespace QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan
 {
     public partial class SuaLoaiDoiTuongThanhToanForm : Form
     {
-        private readonly LoaiDoiTuongThanhToanModel _loaiModel;
+        private readonly ChiTietLoaiDoiTuongThanhToanReadModel _loaiModel;
         private readonly LoaiDoiTuongThanhToanController _loaiController =
             LoaiDoiTuongThanhToanFactory.CreateController();
 
-        internal SuaLoaiDoiTuongThanhToanForm(LoaiDoiTuongThanhToanModel loaiModel)
+        internal SuaLoaiDoiTuongThanhToanForm(ChiTietLoaiDoiTuongThanhToanReadModel loaiModel)
         {
             InitializeComponent();
 

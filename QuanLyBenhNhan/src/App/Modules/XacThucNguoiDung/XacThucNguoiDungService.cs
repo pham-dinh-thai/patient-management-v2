@@ -1,10 +1,10 @@
-﻿using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.NguoiDung;
-using QuanLyBenhNhan.App.Modules.XacThucNguoiDung.Dtos;
+using QuanLyBenhNhan.App.Common;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung;
+using QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung
 {
     internal class XacThucNguoiDungService
     {

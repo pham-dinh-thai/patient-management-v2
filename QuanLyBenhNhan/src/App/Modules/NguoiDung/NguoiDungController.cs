@@ -1,8 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung.Dtos;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.NguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.NguoiDung
 {
     internal class NguoiDungController
     {
@@ -15,13 +15,8 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
 
         public List<NguoiDungModel> GetAll(string? tuKhoa = null)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
             return _nguoiDungService.GetAll(tuKhoa);
-        }
-
-        public NguoiDungModel GetByMaNguoiDung(int maNguoiDung)
-        {
-            return _nguoiDungService.GetByMaNguoiDung(maNguoiDung);
         }
 
         public void Create(CreateNguoiDungDto dto)

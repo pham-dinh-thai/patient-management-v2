@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung.Dtos
 {
     internal sealed record LoginDto(
         string TenDangNhap,

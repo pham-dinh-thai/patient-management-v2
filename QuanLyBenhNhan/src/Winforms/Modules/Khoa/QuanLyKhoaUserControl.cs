@@ -1,4 +1,6 @@
-﻿using QuanLyBenhNhan.App.Modules.Khoa;
+using QuanLyBenhNhan.src.App.Modules.Khoa;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -38,7 +40,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Khoa
         {
             try
             {
-                dataGridViewKhoa.DataSource = _khoaController.GetAll(tuKhoa);
+                dataGridViewKhoa.DataSource = _khoaController.GetAll(tuKhoa).Select(x => x.ToQuanLyKhoaReadModel()).ToList();
             }
             catch (ArgumentException ex)
             {
@@ -63,12 +65,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.Khoa
 
         private void buttonSuaNguoiDung_Click(object sender, EventArgs e)
         {
-            if (dataGridViewKhoa.CurrentRow?.DataBoundItem is not KhoaModel khoa)
+            if (dataGridViewKhoa.CurrentRow?.DataBoundItem is not QuanLyKhoaReadModel khoa)
             {
                 return;
             }
 
-            using var form = new SuaKhoaForm(khoa);
+            using var form = new SuaKhoaForm(khoa.ToChiTietKhoaReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
@@ -78,7 +80,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Khoa
 
         private void buttonXoaNguoiDung_Click(object sender, EventArgs e)
         {
-            if (dataGridViewKhoa.CurrentRow?.DataBoundItem is not KhoaModel khoa)
+            if (dataGridViewKhoa.CurrentRow?.DataBoundItem is not QuanLyKhoaReadModel khoa)
             {
                 return;
             }

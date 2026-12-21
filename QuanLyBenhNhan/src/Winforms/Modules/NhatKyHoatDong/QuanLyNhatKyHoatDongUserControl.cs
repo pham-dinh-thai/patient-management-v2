@@ -1,4 +1,6 @@
-﻿using QuanLyBenhNhan.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -41,7 +43,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.NhatKyHoatDong
 
         private void LoadData(string? tuKhoa)
         {
-            dataGridViewNhatKy.DataSource = _nhatKyHoatDongController.GetAll(tuKhoa);
+            dataGridViewNhatKy.DataSource = _nhatKyHoatDongController.GetAll(tuKhoa).Select(x => x.ToQuanLyNhatKyHoatDongReadModel()).ToList();
         }
 
         private void panelButtons_Paint(object sender, PaintEventArgs e)

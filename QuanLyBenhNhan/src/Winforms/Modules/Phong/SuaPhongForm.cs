@@ -1,6 +1,8 @@
-using QuanLyBenhNhan.App.Modules.Khoa;
-using QuanLyBenhNhan.App.Modules.Phong;
-using QuanLyBenhNhan.App.Modules.Phong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa;
+using QuanLyBenhNhan.src.App.Modules.Phong;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
+using QuanLyBenhNhan.src.App.Modules.Phong.Dtos;
 using System;
 using System.Windows.Forms;
 
@@ -8,11 +10,11 @@ namespace QuanLyBenhNhan.Winforms.Modules.Phong
 {
     public partial class SuaPhongForm : Form
     {
-        private readonly PhongModel _phongModel;
+        private readonly ChiTietPhongReadModel _phongModel;
         private readonly PhongController _phongController = PhongFactory.CreateController();
         private readonly KhoaController _khoaController = KhoaFactory.CreateController();
 
-        internal SuaPhongForm(PhongModel phongModel)
+        internal SuaPhongForm(ChiTietPhongReadModel phongModel)
         {
             InitializeComponent();
 
@@ -28,7 +30,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Phong
 
         private void LoadDanhSachKhoa()
         {
-            comboBoxKhoa.DataSource = _khoaController.GetAll(null);
+            comboBoxKhoa.DataSource = _khoaController.GetAll(null).Select(x => x.ToQuanLyKhoaReadModel()).ToList();
             comboBoxKhoa.DisplayMember = "TenKhoa";
             comboBoxKhoa.ValueMember = "MaKhoa";
         }

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace QuanLyBenhNhan.App.Modules.Khoa.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.Khoa.Dtos
 {
     internal class CreateKhoaDto
     {

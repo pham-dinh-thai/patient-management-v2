@@ -1,11 +1,12 @@
 using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.NguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.NguoiDung
 {
     internal class NguoiDungRepository
     {
@@ -50,36 +51,17 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                     HoTenNguoiDung = reader.GetString(reader.GetOrdinal("HoTenNguoiDung")),
                     TenDangNhap = reader.GetString(reader.GetOrdinal("TenDangNhap")),
                     Email = reader.GetString(reader.GetOrdinal("Email")),
-                    MaVaiTro = reader.GetInt32(reader.GetOrdinal("MaVaiTro")),
-                    TenVaiTro = reader.GetString(reader.GetOrdinal("TenVaiTro")),
+                    VaiTro = new VaiTroModel
+                    {
+                        MaVaiTro = reader.GetInt32(reader.GetOrdinal("MaVaiTro")),
+                        TenVaiTro = reader.GetString(reader.GetOrdinal("TenVaiTro"))
+                    },
                     NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
                     NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
                 });
             }
 
             return list;
-        }
-
-        public NguoiDungModel? GetByMaNguoiDung(UnitOfWork uow, int maNguoiDung)
-        {
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                SELECT * FROM NguoiDung WHERE DaXoa = 0 AND MaNguoiDung = @MaNguoiDung
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = maNguoiDung;
-
-            using SqlDataReader reader = sqlCommand.ExecuteReader();
-
-            if (!reader.Read())
-            {
-                return null;
-            }
-
-            return Map(reader);
         }
 
         public (int MaNguoiDung, DateTime NgayTao) Create(UnitOfWork uow, CreateNguoiDungDto dto)
@@ -112,13 +94,6 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
         {
             DateTime now = DateTime.UtcNow;
 
-            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(uow, dto.MaNguoiDung);
-
-            if (nguoiDungModel is null)
-            {
-                throw new ArgumentException($"Người dùng {dto.MaNguoiDung} không tồn tại");
-            }
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 UPDATE NguoiDung
@@ -126,19 +101,22 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
                     Email = @Email,
                     MaVaiTro = @MaVaiTro,
                     NgaySua = @NgaySua
-                WHERE MaNguoiDung = @MaNguoiDung
+                WHERE MaNguoiDung = @MaNguoiDung AND DaXoa = 0
                 """,
                 uow.Connection,
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = nguoiDungModel.MaNguoiDung;
+            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = dto.MaNguoiDung;
             sqlCommand.Parameters.Add("@HoTenNguoiDung", System.Data.SqlDbType.NVarChar).Value = dto.HoTenNguoiDung;
             sqlCommand.Parameters.Add("@Email", System.Data.SqlDbType.NVarChar).Value = dto.Email;
             sqlCommand.Parameters.Add("@MaVaiTro", System.Data.SqlDbType.Int).Value = dto.MaVaiTro;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Người dùng {dto.MaNguoiDung} không tồn tại");
+            }
 
             return now;
         }
@@ -147,49 +125,28 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
         {
             DateTime now = DateTime.UtcNow;
 
-            NguoiDungModel? nguoiDungModel = GetByMaNguoiDung(uow, maNguoiDung);
-
-            if (nguoiDungModel is null)
-            {
-                throw new ArgumentException($"Người dùng {maNguoiDung} không tồn tại");
-            }
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 UPDATE NguoiDung
                 SET DaXoa = 1,
-                    DaXoaVaoThoiDiem = SYSDATETIME(),
+                    DaXoaVaoThoiDiem = @DaXoaVaoThoiDiem,
                     NgaySua = @NgaySua
-                WHERE MaNguoiDung = @MaNguoiDung
+                WHERE MaNguoiDung = @MaNguoiDung AND DaXoa = 0
                 """,
                 uow.Connection,
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = nguoiDungModel.MaNguoiDung;
+            sqlCommand.Parameters.Add("@MaNguoiDung", System.Data.SqlDbType.Int).Value = maNguoiDung;
+            sqlCommand.Parameters.Add("@DaXoaVaoThoiDiem", System.Data.SqlDbType.DateTime2).Value = now;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Người dùng {maNguoiDung} không tồn tại");
+            }
 
             return now;
-        }
-
-        private static NguoiDungModel Map(SqlDataReader reader)
-        {
-            return new NguoiDungModel
-            {
-                MaNguoiDung = reader.GetInt32(reader.GetOrdinal("MaNguoiDung")),
-                HoTenNguoiDung = reader.GetString(reader.GetOrdinal("HoTenNguoiDung")),
-                TenDangNhap = reader.GetString(reader.GetOrdinal("TenDangNhap")),
-                MatKhau = reader.GetString(reader.GetOrdinal("MatKhau")),
-                Email = reader.GetString(reader.GetOrdinal("Email")),
-                DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
-                DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem")) ? null : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
-                DoiMatKhauLanDauSauKhiDangNhap = reader.GetBoolean(reader.GetOrdinal("DoiMatKhauLanDauSauKhiDangNhap")),
-                MaVaiTro = reader.GetInt32(reader.GetOrdinal("MaVaiTro")),
-                NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
-                NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
-            };
         }
     }
 }

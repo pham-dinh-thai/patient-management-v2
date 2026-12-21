@@ -1,13 +1,12 @@
+using QuanLyBenhNhan.src.App.Modules.Phong;
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.Giuong
+namespace QuanLyBenhNhan.src.App.Modules.Giuong
 {
     internal class GiuongModel
     {
         public int? MaGiuong { get; set; }
-        public int? MaPhong { get; set; }
-        public string? TenPhong { get; set; }
-        public string? TenKhoa { get; set; }
+        public PhongModel? Phong { get; set; }
         public string? TenGiuong { get; set; }
         public string? LoaiGiuong { get; set; }
         public decimal? GiaGiuong { get; set; }
@@ -16,5 +15,9 @@ namespace QuanLyBenhNhan.App.Modules.Giuong
         public DateTime? DaXoaVaoThoiDiem { get; set; }
         public DateTime? NgayTao { get; set; }
         public DateTime? NgaySua { get; set; }
+
+        public int? MaPhong => Phong?.MaPhong;
+        public string? TenPhong => Phong?.TenPhong;
+        public string? TenKhoa => Phong?.Khoa?.TenKhoa;
     }
 }

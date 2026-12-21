@@ -1,5 +1,6 @@
-using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung;
-using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung.Dtos;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -12,9 +13,9 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhanQuyenNguoiDung
 {
     public partial class SuaVaiTroForm : Form
     {
-        readonly VaiTroModel _vaiTroModel;
+        readonly ChiTietVaiTroReadModel _vaiTroModel;
         readonly VaiTroController _vaiTroController = PhanQuyenNguoiDungFactory.CreateController();
-        internal SuaVaiTroForm(VaiTroModel vaiTroModel)
+        internal SuaVaiTroForm(ChiTietVaiTroReadModel vaiTroModel)
         {
             InitializeComponent();
 

@@ -1,6 +1,8 @@
-using QuanLyBenhNhan.App.Modules.Khoa;
-using QuanLyBenhNhan.App.Modules.Phong;
-using QuanLyBenhNhan.App.Modules.Phong.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa;
+using QuanLyBenhNhan.src.App.Modules.Phong;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
+using QuanLyBenhNhan.src.App.Modules.Phong.Dtos;
 using System;
 using System.Windows.Forms;
 
@@ -20,7 +22,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.Phong
 
         private void LoadDanhSachKhoa()
         {
-            comboBoxKhoa.DataSource = _khoaController.GetAll(null);
+            comboBoxKhoa.DataSource = _khoaController.GetAll(null).Select(x => x.ToQuanLyKhoaReadModel()).ToList();
             comboBoxKhoa.DisplayMember = "TenKhoa";
             comboBoxKhoa.ValueMember = "MaKhoa";
         }

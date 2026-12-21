@@ -1,10 +1,10 @@
 using Microsoft.Data.SqlClient;
-using QuanLyBenhNhan.App.Modules.BenhNhan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan.Dtos;
 using QuanLyBenhNhan.src.App.Common;
 using System;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.BenhNhan
+namespace QuanLyBenhNhan.src.App.Modules.BenhNhan
 {
     internal class BenhNhanRepository
     {
@@ -36,36 +36,30 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             List<BenhNhanModel> list = new List<BenhNhanModel>();
             while (reader.Read())
             {
-                list.Add(Map(reader));
+                list.Add(new BenhNhanModel
+                {
+                    MaBenhNhan = reader.GetInt32(reader.GetOrdinal("MaBenhNhan")),
+                    HoTen = reader.GetString(reader.GetOrdinal("HoTen")),
+                    NgaySinh = reader.GetDateTime(reader.GetOrdinal("NgaySinh")),
+                    GioiTinh = reader.IsDBNull(reader.GetOrdinal("GioiTinh")) ? null : reader.GetString(reader.GetOrdinal("GioiTinh")),
+                    SoCCCD = reader.GetString(reader.GetOrdinal("SoCCCD")),
+                    SoBHYT = reader.IsDBNull(reader.GetOrdinal("SoBHYT")) ? null : reader.GetString(reader.GetOrdinal("SoBHYT")),
+                    DiaChi = reader.IsDBNull(reader.GetOrdinal("DiaChi")) ? null : reader.GetString(reader.GetOrdinal("DiaChi")),
+                    SoDienThoai = reader.IsDBNull(reader.GetOrdinal("SoDienThoai")) ? null : reader.GetString(reader.GetOrdinal("SoDienThoai")),
+                    NgheNghiep = reader.IsDBNull(reader.GetOrdinal("NgheNghiep")) ? null : reader.GetString(reader.GetOrdinal("NgheNghiep")),
+                    DanToc = reader.IsDBNull(reader.GetOrdinal("DanToc")) ? null : reader.GetString(reader.GetOrdinal("DanToc")),
+                    NguoiThanLienHe = reader.IsDBNull(reader.GetOrdinal("NguoiThanLienHe")) ? null : reader.GetString(reader.GetOrdinal("NguoiThanLienHe")),
+                    SDTNguoiThan = reader.IsDBNull(reader.GetOrdinal("SDTNguoiThan")) ? null : reader.GetString(reader.GetOrdinal("SDTNguoiThan")),
+                    DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
+                    DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
+                        ? null
+                        : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
+                    NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
+                    NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
+                });
             }
 
             return list;
-        }
-
-        public BenhNhanModel? GetByMaBenhNhan(UnitOfWork uow, int maBenhNhan)
-        {
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                SELECT MaBenhNhan, HoTen, NgaySinh, GioiTinh, SoCCCD, SoBHYT, DiaChi,
-                       SoDienThoai, NgheNghiep, DanToc, NguoiThanLienHe, SDTNguoiThan,
-                       DaXoa, DaXoaVaoThoiDiem, NgayTao, NgaySua
-                FROM BenhNhan
-                WHERE MaBenhNhan = @MaBenhNhan AND DaXoa = 0
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = maBenhNhan;
-
-            using SqlDataReader reader = sqlCommand.ExecuteReader();
-
-            if (!reader.Read())
-            {
-                return null;
-            }
-
-            return Map(reader);
         }
 
         public (int MaBenhNhan, DateTime NgayTao) Create(UnitOfWork uow, CreateBenhNhanDto dto)
@@ -110,13 +104,6 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
 
         public DateTime Update(UnitOfWork uow, UpdateBenhNhanDto dto)
         {
-            BenhNhanModel? benhNhanModel = GetByMaBenhNhan(uow, dto.MaBenhNhan);
-
-            if (benhNhanModel is null)
-            {
-                throw new ArgumentException($"Bệnh nhân {dto.MaBenhNhan} không tồn tại");
-            }
-
             KiemTraTrungSoCCCD(uow, dto.SoCCCD, dto.MaBenhNhan);
 
             DateTime now = DateTime.UtcNow;
@@ -142,7 +129,7 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = benhNhanModel.MaBenhNhan;
+            sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = dto.MaBenhNhan;
             ThemLoaiChuoi(sqlCommand, "@HoTen", dto.HoTen);
             sqlCommand.Parameters.Add("@NgaySinh", System.Data.SqlDbType.Date).Value = dto.NgaySinh;
             ThemLoaiChuoi(sqlCommand, "@GioiTinh", dto.GioiTinh);
@@ -156,20 +143,16 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
             ThemLoaiChuoi(sqlCommand, "@SDTNguoiThan", dto.SDTNguoiThan);
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Bệnh nhân {dto.MaBenhNhan} không tồn tại");
+            }
 
             return now;
         }
 
         public DateTime Delete(UnitOfWork uow, int maBenhNhan)
         {
-            BenhNhanModel? benhNhanModel = GetByMaBenhNhan(uow, maBenhNhan);
-
-            if (benhNhanModel is null)
-            {
-                throw new ArgumentException($"Bệnh nhân {maBenhNhan} không tồn tại");
-            }
-
             DateTime now = DateTime.UtcNow;
 
             using SqlCommand sqlCommand = new SqlCommand(
@@ -184,11 +167,14 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
                 uow.Transaction
             );
 
-            sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = benhNhanModel.MaBenhNhan;
+            sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = maBenhNhan;
             sqlCommand.Parameters.Add("@DaXoaVaoThoiDiem", System.Data.SqlDbType.DateTime2).Value = now;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            sqlCommand.ExecuteNonQuery();
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Bệnh nhân {maBenhNhan} không tồn tại");
+            }
 
             return now;
         }
@@ -217,31 +203,6 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
         {
             sqlCommand.Parameters.Add(tenThamSo, System.Data.SqlDbType.NVarChar).Value =
                 string.IsNullOrWhiteSpace(giaTri) ? DBNull.Value : giaTri;
-        }
-
-        private static BenhNhanModel Map(SqlDataReader reader)
-        {
-            return new BenhNhanModel
-            {
-                MaBenhNhan = reader.GetInt32(reader.GetOrdinal("MaBenhNhan")),
-                HoTen = reader.GetString(reader.GetOrdinal("HoTen")),
-                NgaySinh = reader.GetDateTime(reader.GetOrdinal("NgaySinh")),
-                GioiTinh = reader.IsDBNull(reader.GetOrdinal("GioiTinh")) ? null : reader.GetString(reader.GetOrdinal("GioiTinh")),
-                SoCCCD = reader.GetString(reader.GetOrdinal("SoCCCD")),
-                SoBHYT = reader.IsDBNull(reader.GetOrdinal("SoBHYT")) ? null : reader.GetString(reader.GetOrdinal("SoBHYT")),
-                DiaChi = reader.IsDBNull(reader.GetOrdinal("DiaChi")) ? null : reader.GetString(reader.GetOrdinal("DiaChi")),
-                SoDienThoai = reader.IsDBNull(reader.GetOrdinal("SoDienThoai")) ? null : reader.GetString(reader.GetOrdinal("SoDienThoai")),
-                NgheNghiep = reader.IsDBNull(reader.GetOrdinal("NgheNghiep")) ? null : reader.GetString(reader.GetOrdinal("NgheNghiep")),
-                DanToc = reader.IsDBNull(reader.GetOrdinal("DanToc")) ? null : reader.GetString(reader.GetOrdinal("DanToc")),
-                NguoiThanLienHe = reader.IsDBNull(reader.GetOrdinal("NguoiThanLienHe")) ? null : reader.GetString(reader.GetOrdinal("NguoiThanLienHe")),
-                SDTNguoiThan = reader.IsDBNull(reader.GetOrdinal("SDTNguoiThan")) ? null : reader.GetString(reader.GetOrdinal("SDTNguoiThan")),
-                DaXoa = reader.GetBoolean(reader.GetOrdinal("DaXoa")),
-                DaXoaVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaXoaVaoThoiDiem"))
-                    ? null
-                    : reader.GetDateTime(reader.GetOrdinal("DaXoaVaoThoiDiem")),
-                NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
-                NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua")) ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua"))
-            };
         }
     }
 }

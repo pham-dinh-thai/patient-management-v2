@@ -1,6 +1,7 @@
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.NguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.NguoiDung
 {
     internal class NguoiDungModel
     {
@@ -12,9 +13,11 @@ namespace QuanLyBenhNhan.App.Modules.NguoiDung
         public bool? DaXoa { get; set; }
         public DateTime? DaXoaVaoThoiDiem { get; set; }
         public bool? DoiMatKhauLanDauSauKhiDangNhap { get; set; }
-        public int? MaVaiTro { get; set; }
-        public string? TenVaiTro { get; set; }
+        public VaiTroModel? VaiTro { get; set; }
         public DateTime? NgayTao { get; set; }
         public DateTime? NgaySua { get; set; }
+
+        public int? MaVaiTro => VaiTro?.MaVaiTro;
+        public string? TenVaiTro => VaiTro?.TenVaiTro;
     }
 }

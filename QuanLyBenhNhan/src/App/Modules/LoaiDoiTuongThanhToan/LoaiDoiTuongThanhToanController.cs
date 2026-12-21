@@ -1,8 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan.Dtos;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
+namespace QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan
 {
     internal class LoaiDoiTuongThanhToanController
     {
@@ -15,35 +15,28 @@ namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
 
         public List<LoaiDoiTuongThanhToanModel> GetAll(string? tuKhoa = null)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
 
             return _loaiService.GetAll(tuKhoa);
         }
 
-        public LoaiDoiTuongThanhToanModel GetByMaLoai(int maLoai)
-        {
-            PermissionChecker.EnsureQuanTri();
-
-            return _loaiService.GetByMaLoai(maLoai);
-        }
-
         public void Create(CreateLoaiDoiTuongThanhToanDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _loaiService.Create(dto);
         }
 
         public void Update(UpdateLoaiDoiTuongThanhToanDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _loaiService.Update(dto);
         }
 
         public void Delete(int maLoai)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _loaiService.Delete(maLoai);
         }

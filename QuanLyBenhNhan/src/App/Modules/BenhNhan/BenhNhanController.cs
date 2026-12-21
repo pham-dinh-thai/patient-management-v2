@@ -1,8 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.BenhNhan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan.Dtos;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.BenhNhan
+namespace QuanLyBenhNhan.src.App.Modules.BenhNhan
 {
     internal class BenhNhanController
     {
@@ -15,35 +15,28 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
 
         public List<BenhNhanModel> GetAll(string? tuKhoa = null)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
 
             return _benhNhanService.GetAll(tuKhoa);
         }
 
-        public BenhNhanModel GetByMaBenhNhan(int maBenhNhan)
-        {
-            PermissionChecker.EnsureQuanTri();
-
-            return _benhNhanService.GetByMaBenhNhan(maBenhNhan);
-        }
-
         public void Create(CreateBenhNhanDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _benhNhanService.Create(dto);
         }
 
         public void Update(UpdateBenhNhanDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _benhNhanService.Update(dto);
         }
 
         public void Delete(int maBenhNhan)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _benhNhanService.Delete(maBenhNhan);
         }

@@ -1,7 +1,7 @@
 using QuanLyBenhNhan.App.Common;
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.DichVu.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.DichVu.Dtos
 {
     internal class UpdateDichVuDto
     {

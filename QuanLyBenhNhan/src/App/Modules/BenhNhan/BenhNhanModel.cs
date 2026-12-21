@@ -1,6 +1,6 @@
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.BenhNhan
+namespace QuanLyBenhNhan.src.App.Modules.BenhNhan
 {
     internal class BenhNhanModel
     {

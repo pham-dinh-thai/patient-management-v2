@@ -1,5 +1,5 @@
-using QuanLyBenhNhan.App.Modules.BenhNhan;
-using QuanLyBenhNhan.App.Modules.BenhNhan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan;
+using QuanLyBenhNhan.src.App.Modules.BenhNhan.Dtos;
 using System;
 using System.Windows.Forms;
 

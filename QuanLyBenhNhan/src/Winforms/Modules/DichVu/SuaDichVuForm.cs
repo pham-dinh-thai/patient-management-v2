@@ -1,5 +1,6 @@
-using QuanLyBenhNhan.App.Modules.DichVu;
-using QuanLyBenhNhan.App.Modules.DichVu.Dtos;
+using QuanLyBenhNhan.src.App.Modules.DichVu;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.src.App.Modules.DichVu.Dtos;
 using System;
 using System.Windows.Forms;
 
@@ -7,10 +8,10 @@ namespace QuanLyBenhNhan.Winforms.Modules.DichVu
 {
     public partial class SuaDichVuForm : Form
     {
-        private readonly DichVuModel _dichVuModel;
+        private readonly ChiTietDichVuReadModel _dichVuModel;
         private readonly DichVuController _dichVuController = DichVuFactory.CreateController();
 
-        internal SuaDichVuForm(DichVuModel dichVuModel)
+        internal SuaDichVuForm(ChiTietDichVuReadModel dichVuModel)
         {
             InitializeComponent();
 

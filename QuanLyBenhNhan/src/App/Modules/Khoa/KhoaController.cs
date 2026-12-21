@@ -1,8 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.Khoa.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa.Dtos;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.Khoa
+namespace QuanLyBenhNhan.src.App.Modules.Khoa
 {
     internal class KhoaController
     {
@@ -15,28 +15,28 @@ namespace QuanLyBenhNhan.App.Modules.Khoa
 
         public List<KhoaModel> GetAll(string? tuKhoa = null)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             return _khoaService.GetAll(tuKhoa);
         }
 
         public void Create(CreateKhoaDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _khoaService.Create(dto);
         }
 
         public void Update(UpdateKhoaDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _khoaService.Update(dto);
         }
 
         public void Delete(int maKhoa)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _khoaService.Delete(maKhoa);
         }

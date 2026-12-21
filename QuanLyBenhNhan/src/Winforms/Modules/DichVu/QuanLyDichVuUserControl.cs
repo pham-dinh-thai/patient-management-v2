@@ -1,4 +1,6 @@
-using QuanLyBenhNhan.App.Modules.DichVu;
+using QuanLyBenhNhan.src.App.Modules.DichVu;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Windows.Forms;
 
@@ -41,7 +43,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.DichVu
         {
             try
             {
-                dataGridViewDichVu.DataSource = _dichVuController.GetAll(tuKhoa);
+                dataGridViewDichVu.DataSource = _dichVuController.GetAll(tuKhoa).Select(x => x.ToQuanLyDichVuReadModel()).ToList();
             }
             catch (ArgumentException ex)
             {
@@ -66,12 +68,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.DichVu
 
         private void buttonSuaDichVu_Click(object sender, EventArgs e)
         {
-            if (dataGridViewDichVu.CurrentRow?.DataBoundItem is not DichVuModel dichVu)
+            if (dataGridViewDichVu.CurrentRow?.DataBoundItem is not QuanLyDichVuReadModel dichVu)
             {
                 return;
             }
 
-            using var form = new SuaDichVuForm(dichVu);
+            using var form = new SuaDichVuForm(dichVu.ToChiTietDichVuReadModel());
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
@@ -81,7 +83,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.DichVu
 
         private void buttonXoaDichVu_Click(object sender, EventArgs e)
         {
-            if (dataGridViewDichVu.CurrentRow?.DataBoundItem is not DichVuModel dichVu)
+            if (dataGridViewDichVu.CurrentRow?.DataBoundItem is not QuanLyDichVuReadModel dichVu)
             {
                 return;
             }

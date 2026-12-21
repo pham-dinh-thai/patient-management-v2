@@ -1,6 +1,6 @@
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan
+namespace QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan
 {
     internal class LoaiDoiTuongThanhToanModel
     {

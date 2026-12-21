@@ -1,9 +1,9 @@
-using QuanLyBenhNhan.App.Modules.XacThucNguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung.Dtos;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace QuanLyBenhNhan.App.Modules.XacThucNguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung
 {
     internal class XacThucNguoiDungController
     {

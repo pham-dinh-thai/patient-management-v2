@@ -1,5 +1,5 @@
-using QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan;
-using QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan.Dtos;
+using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan;
+using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan.Dtos;
 using System;
 using System.Windows.Forms;
 

@@ -1,7 +1,7 @@
 using QuanLyBenhNhan.App.Common;
 using System;
 
-namespace QuanLyBenhNhan.App.Modules.LoaiDoiTuongThanhToan.Dtos
+namespace QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan.Dtos
 {
     internal class UpdateLoaiDoiTuongThanhToanDto
     {

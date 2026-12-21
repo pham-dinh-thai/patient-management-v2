@@ -1,6 +1,8 @@
-using QuanLyBenhNhan.App.Modules.NguoiDung.Dtos;
-using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung;
-using QuanLyBenhNhan.App.Modules.NguoiDung;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
+using QuanLyBenhNhan.src.App.Modules.NguoiDung;
+using QuanLyBenhNhan.Winforms.ReadModels;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -13,11 +15,11 @@ namespace QuanLyBenhNhan.Winforms.Modules.NguoiDung
 {
     public partial class SuaNguoiDungForm : Form
     {
-        readonly NguoiDungModel _nguoiDungModel;
+        readonly ChiTietNguoiDungReadModel _nguoiDungModel;
         readonly NguoiDungController _nguoiDungController = NguoiDungFactory.CreateController();
         readonly VaiTroController _vaiTroController = PhanQuyenNguoiDungFactory.CreateController();
 
-        internal SuaNguoiDungForm(NguoiDungModel nguoiDungModel)
+        internal SuaNguoiDungForm(ChiTietNguoiDungReadModel nguoiDungModel)
         {
             InitializeComponent();
 
@@ -31,7 +33,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.NguoiDung
 
         private void SuaNguoiDungForm_Load(object sender, EventArgs e)
         {
-            var danhSachVaiTro = _vaiTroController.GetAll();
+            var danhSachVaiTro = _vaiTroController.GetAll().Select(x => x.ToQuanLyVaiTroReadModel()).ToList();
 
             comboBoxVaiTro.DataSource = danhSachVaiTro;
             comboBoxVaiTro.DisplayMember = "TenVaiTro";

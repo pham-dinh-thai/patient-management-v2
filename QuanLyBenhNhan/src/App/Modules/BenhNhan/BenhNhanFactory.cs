@@ -1,4 +1,6 @@
-namespace QuanLyBenhNhan.App.Modules.BenhNhan
+using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+
+namespace QuanLyBenhNhan.src.App.Modules.BenhNhan
 {
     internal static class BenhNhanFactory
     {
@@ -9,7 +11,7 @@ namespace QuanLyBenhNhan.App.Modules.BenhNhan
 
         public static BenhNhanService CreateService()
         {
-            return new BenhNhanService(CreateRepository());
+            return new BenhNhanService(CreateRepository(), NhatKyHoatDongFactory.CreateRepository());
         }
 
         public static BenhNhanRepository CreateRepository()

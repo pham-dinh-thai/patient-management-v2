@@ -1,5 +1,5 @@
-﻿using QuanLyBenhNhan.App.Modules.Khoa;
-using QuanLyBenhNhan.App.Modules.Khoa.Dtos;
+using QuanLyBenhNhan.src.App.Modules.Khoa;
+using QuanLyBenhNhan.src.App.Modules.Khoa.Dtos;
 using System;
 using System.Windows.Forms;
 

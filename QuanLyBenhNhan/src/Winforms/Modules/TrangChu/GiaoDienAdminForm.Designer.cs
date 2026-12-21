@@ -48,6 +48,7 @@
             buttonQuanLyDichVu = new Button();
             buttonQuanLyLoaiDoiTuongThanhToan = new Button();
             buttonQuanLyBenhNhan = new Button();
+            buttonQuanLyPhieuNhapVien = new Button();
             panelHeader.SuspendLayout();
             panelUserInfo.SuspendLayout();
             panelSidebar.SuspendLayout();
@@ -146,6 +147,7 @@
             // 
             panelSidebar.BackColor = Color.FromArgb(19, 78, 74);
             panelSidebar.Controls.Add(buttonQuanLyBenhNhan);
+            panelSidebar.Controls.Add(buttonQuanLyPhieuNhapVien);
             panelSidebar.Controls.Add(buttonQuanLyLoaiDoiTuongThanhToan);
             panelSidebar.Controls.Add(buttonQuanLyDichVu);
             panelSidebar.Controls.Add(buttonQuanLyGiuong);
@@ -370,6 +372,26 @@
             buttonQuanLyBenhNhan.UseVisualStyleBackColor = false;
             buttonQuanLyBenhNhan.Click += buttonQuanLyBenhNhan_Click;
             // 
+            // buttonQuanLyPhieuNhapVien
+            // 
+            buttonQuanLyPhieuNhapVien.BackColor = Color.Transparent;
+            buttonQuanLyPhieuNhapVien.Cursor = Cursors.Hand;
+            buttonQuanLyPhieuNhapVien.FlatAppearance.BorderSize = 0;
+            buttonQuanLyPhieuNhapVien.FlatAppearance.MouseDownBackColor = Color.FromArgb(15, 62, 59);
+            buttonQuanLyPhieuNhapVien.FlatAppearance.MouseOverBackColor = Color.FromArgb(27, 106, 100);
+            buttonQuanLyPhieuNhapVien.FlatStyle = FlatStyle.Flat;
+            buttonQuanLyPhieuNhapVien.Font = new Font("Segoe UI", 10F);
+            buttonQuanLyPhieuNhapVien.ForeColor = Color.White;
+            buttonQuanLyPhieuNhapVien.Location = new Point(0, 522);
+            buttonQuanLyPhieuNhapVien.Name = "buttonQuanLyPhieuNhapVien";
+            buttonQuanLyPhieuNhapVien.Padding = new Padding(16, 0, 0, 0);
+            buttonQuanLyPhieuNhapVien.Size = new Size(200, 42);
+            buttonQuanLyPhieuNhapVien.TabIndex = 11;
+            buttonQuanLyPhieuNhapVien.Text = "Phiếu nhập viện";
+            buttonQuanLyPhieuNhapVien.TextAlign = ContentAlignment.MiddleLeft;
+            buttonQuanLyPhieuNhapVien.UseVisualStyleBackColor = false;
+            buttonQuanLyPhieuNhapVien.Click += buttonQuanLyPhieuNhapVien_Click;
+            // 
             // GiaoDienAdminForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -413,6 +435,7 @@
         private Button buttonQuanLyDichVu;
         private Button buttonQuanLyLoaiDoiTuongThanhToan;
         private Button buttonQuanLyBenhNhan;
+        private Button buttonQuanLyPhieuNhapVien;
     }
 }
 

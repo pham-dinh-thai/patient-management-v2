@@ -1,8 +1,8 @@
 using QuanLyBenhNhan.App.Common;
-using QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung.Dtos;
+using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung.Dtos;
 using System.Collections.Generic;
 
-namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
+namespace QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung
 {
     internal class VaiTroController
     {
@@ -15,28 +15,28 @@ namespace QuanLyBenhNhan.App.Modules.PhanQuyenNguoiDung
 
         public List<VaiTroModel> GetAll()
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             return _vaiTroService.GetAll();
         }
 
         public void Create(CreateVaiTroDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _vaiTroService.Create(dto);
         }
 
         public void Update(UpdateVaiTroDto dto)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _vaiTroService.Update(dto);
         }
 
         public void Delete(int maVaiTro)
         {
-            PermissionChecker.EnsureQuanTri();
+            GuardChecker.RequireRoles(Role.QuanTri);
 
             _vaiTroService.Delete(maVaiTro);
         }
