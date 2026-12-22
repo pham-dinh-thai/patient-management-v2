@@ -1,7 +1,8 @@
 using QuanLyBenhNhan.src.App.Modules.NguoiDung.Dtos;
 using QuanLyBenhNhan.src.App.Modules.PhanQuyenNguoiDung;
 using QuanLyBenhNhan.src.App.Modules.NguoiDung;
-using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.Winforms.Modules.NguoiDung.ReadModels;
+using QuanLyBenhNhan.Winforms.Modules.PhanQuyenNguoiDung.ReadModels;
 using System.Linq;
 using System;
 using System.Collections.Generic;

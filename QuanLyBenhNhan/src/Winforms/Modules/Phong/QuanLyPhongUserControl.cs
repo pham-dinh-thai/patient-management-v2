@@ -1,5 +1,5 @@
 using QuanLyBenhNhan.src.App.Modules.Phong;
-using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.Winforms.Modules.Phong.ReadModels;
 using System.Linq;
 using System;
 using System.Windows.Forms;

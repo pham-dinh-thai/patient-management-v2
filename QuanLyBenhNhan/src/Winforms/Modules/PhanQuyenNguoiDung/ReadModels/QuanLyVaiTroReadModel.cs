@@ -1,6 +1,6 @@
 using System;
 
-namespace QuanLyBenhNhan.Winforms.ReadModels
+namespace QuanLyBenhNhan.Winforms.Modules.PhanQuyenNguoiDung.ReadModels
 {
     public class QuanLyVaiTroReadModel
     {

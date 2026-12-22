@@ -1,4 +1,4 @@
-namespace QuanLyBenhNhan.Winforms.ReadModels
+namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien.ReadModels
 {
     public class ChiTietPhieuNhapVienReadModel
     {

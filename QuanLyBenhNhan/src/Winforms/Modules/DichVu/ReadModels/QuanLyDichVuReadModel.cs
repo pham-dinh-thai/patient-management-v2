@@ -1,6 +1,8 @@
-namespace QuanLyBenhNhan.Winforms.ReadModels
+using System;
+
+namespace QuanLyBenhNhan.Winforms.Modules.DichVu.ReadModels
 {
-    public class ChiTietDichVuReadModel
+    public class QuanLyDichVuReadModel
     {
         public int? MaDichVu { get; set; }
         public string? TenDichVu { get; set; }
@@ -8,5 +10,7 @@ namespace QuanLyBenhNhan.Winforms.ReadModels
         public string? DonViTinh { get; set; }
         public decimal? DonGia { get; set; }
         public bool? TrongPhamViBHYT { get; set; }
+        public DateTime? NgayTao { get; set; }
+        public DateTime? NgaySua { get; set; }
     }
 }

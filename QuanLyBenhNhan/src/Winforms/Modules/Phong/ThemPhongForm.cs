@@ -1,6 +1,6 @@
 using QuanLyBenhNhan.src.App.Modules.Khoa;
 using QuanLyBenhNhan.src.App.Modules.Phong;
-using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.Winforms.Modules.Khoa.ReadModels;
 using System.Linq;
 using QuanLyBenhNhan.src.App.Modules.Phong.Dtos;
 using System;

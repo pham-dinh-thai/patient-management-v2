@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.src.App.Modules.PhieuNhapVien;
-using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien.ReadModels;
 using System;
 using System.Linq;
 using System.Windows.Forms;

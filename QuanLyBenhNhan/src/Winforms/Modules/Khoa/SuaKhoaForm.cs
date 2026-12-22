@@ -1,5 +1,5 @@
 using QuanLyBenhNhan.src.App.Modules.Khoa;
-using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.Winforms.Modules.Khoa.ReadModels;
 using QuanLyBenhNhan.src.App.Modules.Khoa.Dtos;
 using System;
 using System.Windows.Forms;

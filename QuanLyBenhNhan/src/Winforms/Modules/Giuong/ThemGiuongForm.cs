@@ -1,5 +1,5 @@
 using QuanLyBenhNhan.src.App.Modules.Giuong;
-using QuanLyBenhNhan.Winforms.ReadModels;
+using QuanLyBenhNhan.Winforms.Modules.Phong.ReadModels;
 using QuanLyBenhNhan.src.App.Modules.Giuong.Dtos;
 using QuanLyBenhNhan.src.App.Modules.Phong;
 using System;
