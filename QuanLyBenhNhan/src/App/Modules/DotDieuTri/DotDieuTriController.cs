@@ -12,6 +12,20 @@ namespace QuanLyBenhNhan.src.App.Modules.DotDieuTri
             _dotDieuTriService = dotDieuTriService;
         }
 
+        public List<DotDieuTriModel> GetAll(string? tuKhoa = null)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
+
+            return _dotDieuTriService.GetAll(tuKhoa);
+        }
+
+        public List<DotDieuTriModel> GetDangDieuTri(string? tuKhoa = null)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+
+            return _dotDieuTriService.GetDangDieuTri(tuKhoa);
+        }
+
         public List<DotDieuTriModel> GetDangDieuTriChuaXuat(string? tuKhoa = null)
         {
             GuardChecker.RequireRoles(Role.QuanTri, Role.BacSi);

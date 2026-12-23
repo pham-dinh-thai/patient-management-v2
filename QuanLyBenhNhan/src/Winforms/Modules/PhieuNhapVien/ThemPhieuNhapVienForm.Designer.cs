@@ -33,8 +33,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             comboBoxBenhNhan = new ComboBox();
             labelLoaiDoiTuong = new Label();
             comboBoxLoaiDoiTuong = new ComboBox();
-            labelGiuong = new Label();
-            comboBoxGiuong = new ComboBox();
             labelBacSi = new Label();
             comboBoxBacSi = new ComboBox();
             labelLyDo = new Label();
@@ -93,108 +91,90 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             comboBoxLoaiDoiTuong.Size = new Size(360, 28);
             comboBoxLoaiDoiTuong.TabIndex = 4;
             // 
-            // labelGiuong
-            // 
-            labelGiuong.AutoSize = true;
-            labelGiuong.Location = new Point(19, 142);
-            labelGiuong.Name = "labelGiuong";
-            labelGiuong.Size = new Size(58, 20);
-            labelGiuong.TabIndex = 5;
-            labelGiuong.Text = "Giường";
-            // 
-            // comboBoxGiuong
-            // 
-            comboBoxGiuong.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBoxGiuong.FormattingEnabled = true;
-            comboBoxGiuong.Location = new Point(177, 145);
-            comboBoxGiuong.Name = "comboBoxGiuong";
-            comboBoxGiuong.Size = new Size(360, 28);
-            comboBoxGiuong.TabIndex = 6;
-            // 
             // labelBacSi
             // 
             labelBacSi.AutoSize = true;
-            labelBacSi.Location = new Point(19, 182);
+            labelBacSi.Location = new Point(19, 142);
             labelBacSi.Name = "labelBacSi";
             labelBacSi.Size = new Size(47, 20);
-            labelBacSi.TabIndex = 7;
+            labelBacSi.TabIndex = 5;
             labelBacSi.Text = "Bác sĩ";
             // 
             // comboBoxBacSi
             // 
             comboBoxBacSi.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxBacSi.FormattingEnabled = true;
-            comboBoxBacSi.Location = new Point(177, 185);
+            comboBoxBacSi.Location = new Point(177, 145);
             comboBoxBacSi.Name = "comboBoxBacSi";
             comboBoxBacSi.Size = new Size(360, 28);
-            comboBoxBacSi.TabIndex = 8;
+            comboBoxBacSi.TabIndex = 6;
             // 
             // labelLyDo
             // 
             labelLyDo.AutoSize = true;
-            labelLyDo.Location = new Point(19, 222);
+            labelLyDo.Location = new Point(19, 182);
             labelLyDo.Name = "labelLyDo";
             labelLyDo.Size = new Size(81, 20);
-            labelLyDo.TabIndex = 9;
+            labelLyDo.TabIndex = 7;
             labelLyDo.Text = "Lý do nhập";
             // 
             // textBoxLyDoNhapVien
             // 
-            textBoxLyDoNhapVien.Location = new Point(177, 226);
+            textBoxLyDoNhapVien.Location = new Point(177, 186);
             textBoxLyDoNhapVien.Name = "textBoxLyDoNhapVien";
             textBoxLyDoNhapVien.Size = new Size(360, 27);
-            textBoxLyDoNhapVien.TabIndex = 10;
+            textBoxLyDoNhapVien.TabIndex = 8;
             // 
             // labelChanDoan
             // 
             labelChanDoan.AutoSize = true;
-            labelChanDoan.Location = new Point(19, 262);
+            labelChanDoan.Location = new Point(19, 222);
             labelChanDoan.Name = "labelChanDoan";
             labelChanDoan.Size = new Size(121, 20);
-            labelChanDoan.TabIndex = 11;
+            labelChanDoan.TabIndex = 9;
             labelChanDoan.Text = "Chẩn đoán sơ bộ";
             // 
             // textBoxChanDoanSoBo
             // 
-            textBoxChanDoanSoBo.Location = new Point(177, 266);
+            textBoxChanDoanSoBo.Location = new Point(177, 226);
             textBoxChanDoanSoBo.Name = "textBoxChanDoanSoBo";
             textBoxChanDoanSoBo.Size = new Size(360, 27);
-            textBoxChanDoanSoBo.TabIndex = 12;
+            textBoxChanDoanSoBo.TabIndex = 10;
             // 
             // labelGhiChu
             // 
             labelGhiChu.AutoSize = true;
-            labelGhiChu.Location = new Point(19, 302);
+            labelGhiChu.Location = new Point(19, 262);
             labelGhiChu.Name = "labelGhiChu";
             labelGhiChu.Size = new Size(58, 20);
-            labelGhiChu.TabIndex = 13;
+            labelGhiChu.TabIndex = 11;
             labelGhiChu.Text = "Ghi chú";
             // 
             // textBoxGhiChu
             // 
-            textBoxGhiChu.Location = new Point(177, 309);
+            textBoxGhiChu.Location = new Point(177, 269);
             textBoxGhiChu.Multiline = true;
             textBoxGhiChu.Name = "textBoxGhiChu";
             textBoxGhiChu.ScrollBars = ScrollBars.Vertical;
             textBoxGhiChu.Size = new Size(360, 86);
-            textBoxGhiChu.TabIndex = 14;
+            textBoxGhiChu.TabIndex = 12;
             // 
             // buttonLuu
             // 
-            buttonLuu.Location = new Point(443, 430);
+            buttonLuu.Location = new Point(443, 386);
             buttonLuu.Name = "buttonLuu";
             buttonLuu.Size = new Size(94, 29);
-            buttonLuu.TabIndex = 17;
+            buttonLuu.TabIndex = 15;
             buttonLuu.Text = "Lưu";
             buttonLuu.UseVisualStyleBackColor = true;
             buttonLuu.Click += buttonLuu_Click;
             // 
             // buttonHuy
             // 
-            buttonHuy.Location = new Point(323, 430);
+            buttonHuy.Location = new Point(323, 386);
             buttonHuy.Name = "buttonHuy";
             buttonHuy.Size = new Size(94, 29);
-            buttonHuy.TabIndex = 16;
+            buttonHuy.TabIndex = 14;
             buttonHuy.Text = "Huỷ";
             buttonHuy.UseVisualStyleBackColor = true;
             buttonHuy.Click += buttonHuy_Click;
@@ -203,14 +183,12 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(568, 480);
+            ClientSize = new Size(568, 438);
             Controls.Add(labelTitle);
             Controls.Add(labelBenhNhan);
             Controls.Add(comboBoxBenhNhan);
             Controls.Add(labelLoaiDoiTuong);
             Controls.Add(comboBoxLoaiDoiTuong);
-            Controls.Add(labelGiuong);
-            Controls.Add(comboBoxGiuong);
             Controls.Add(labelBacSi);
             Controls.Add(comboBoxBacSi);
             Controls.Add(labelLyDo);
@@ -234,8 +212,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
         private ComboBox comboBoxBenhNhan;
         private Label labelLoaiDoiTuong;
         private ComboBox comboBoxLoaiDoiTuong;
-        private Label labelGiuong;
-        private ComboBox comboBoxGiuong;
         private Label labelBacSi;
         private ComboBox comboBoxBacSi;
         private Label labelLyDo;

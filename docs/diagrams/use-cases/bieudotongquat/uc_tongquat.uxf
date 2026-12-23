@@ -370,11 +370,11 @@
     <coordinates>
       <x>371</x>
       <y>301</y>
-      <w>126</w>
-      <h>63</h>
+      <w>119</w>
+      <h>56</h>
     </coordinates>
     <panel_attributes/>
-    <additional_attributes>10.0;10.0;160.0;70.0</additional_attributes>
+    <additional_attributes>10.0;10.0;150.0;60.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
@@ -403,14 +403,14 @@
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>602</x>
+      <x>595</x>
       <y>329</y>
-      <w>98</w>
-      <h>35</h>
+      <w>105</w>
+      <h>28</h>
     </coordinates>
     <panel_attributes>lt=.&gt;
 &lt;&lt;include&gt;&gt;</panel_attributes>
-    <additional_attributes>10.0;30.0;120.0;20.0</additional_attributes>
+    <additional_attributes>10.0;20.0;130.0;20.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
@@ -604,8 +604,8 @@ halign=left</panel_attributes>
   <element>
     <id>UMLUseCase</id>
     <coordinates>
-      <x>483</x>
-      <y>336</y>
+      <x>476</x>
+      <y>329</y>
       <w>126</w>
       <h>28</h>
     </coordinates>

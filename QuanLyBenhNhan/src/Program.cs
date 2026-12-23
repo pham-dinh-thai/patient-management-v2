@@ -38,6 +38,10 @@ namespace QuanLyBenhNhan
             {
                 Application.Run(new GiaoDienBacSiForm());
             }
+            else if ((Role)LoginSession.Current.MaVaiTro == Role.ThuNgan)
+            {
+                Application.Run(new GiaoDienThuNganForm());
+            }
             else
             {
                 MessageBox.Show("Vai trò không hợp lệ");

@@ -8,22 +8,35 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
--- 1. Vai tro Bac si = 3 (khop Role.BacSi trong App/Common/Role.cs)
+-- 1. Vai tro Bac si = 3, Thu ngan = 4 (khop Role trong App/Common/Role.cs)
 IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 3 OR TenVaiTro = N'Bác sĩ')
 BEGIN
     SET IDENTITY_INSERT VaiTro ON;
     INSERT INTO VaiTro (MaVaiTro, TenVaiTro) VALUES (3, N'Bác sĩ');
     SET IDENTITY_INSERT VaiTro OFF;
 END;
+IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 4 OR TenVaiTro = N'Thu ngân')
+BEGIN
+    SET IDENTITY_INSERT VaiTro ON;
+    INSERT INTO VaiTro (MaVaiTro, TenVaiTro) VALUES (4, N'Thu ngân');
+    SET IDENTITY_INSERT VaiTro OFF;
+END;
 GO
 
--- 2. Mot tai khoan nhan vien tiep nhan de test phan quyen
+-- 2. Mot tai khoan nhan vien tiep nhan va thu ngan de test phan quyen
 IF NOT EXISTS (SELECT 1 FROM NguoiDung WHERE TenDangNhap = 'nv.tiepnhan')
 BEGIN
     INSERT INTO NguoiDung (HoTenNguoiDung, TenDangNhap, MatKhau, Email, DoiMatKhauLanDauSauKhiDangNhap, MaVaiTro)
     VALUES (N'Nguyễn Văn Tiếp Nhận', 'nv.tiepnhan',
             '$2a$11$jqbtlhEbLt5A44ialCd9IubmijGCoy84WuFW1XgStOVDeF2MvEJ1S',
             'nv.tiepnhan@benhvien.vn', 0, 2);
+END;
+IF NOT EXISTS (SELECT 1 FROM NguoiDung WHERE TenDangNhap = 'tn.thungan')
+BEGIN
+    INSERT INTO NguoiDung (HoTenNguoiDung, TenDangNhap, MatKhau, Email, DoiMatKhauLanDauSauKhiDangNhap, MaVaiTro)
+    VALUES (N'Trần Thị Thu Ngân', 'tn.thungan',
+            '$2a$11$jqbtlhEbLt5A44ialCd9IubmijGCoy84WuFW1XgStOVDeF2MvEJ1S',
+            'tn.thungan@benhvien.vn', 0, 4);
 END;
 GO
 
@@ -160,34 +173,27 @@ BEGIN
 END;
 GO
 
--- 10. Mot phieu mau de grid co du lieu (chi tao khi chua co phieu nao)
+-- 10. Mot so phieu mau de grid co du lieu (chi tao khi chua co phieu nao)
+-- Giường không lưu trên PhieuNhapVien; phân giường được lưu ở bảng PhanGiuong (bước 12)
 IF NOT EXISTS (SELECT 1 FROM PhieuNhapVien)
 BEGIN
-    INSERT INTO PhieuNhapVien (MaBenhNhan, MaLoaiDoiTuongThanhToan, MaGiuong, MaBacSi,
+    INSERT INTO PhieuNhapVien (MaBenhNhan, MaLoaiDoiTuongThanhToan, MaBacSi,
                                NgayNhapVien, LyDoNhapVien, ChanDoanSoBo, GhiChu)
     SELECT (SELECT MaBenhNhan FROM BenhNhan WHERE SoCCCD = '001200000001'),
            (SELECT MaLoai FROM LoaiDoiTuongThanhToan WHERE TenLoai = N'Bảo hiểm y tế'),
-           (SELECT MaGiuong FROM Giuong WHERE TenGiuong = N'G101-1'),
            (SELECT MaNguoiDung FROM NguoiDung WHERE TenDangNhap = 'bs.nguyenvan'),
            SYSDATETIME(), N'Đau bụng', N'Viêm dạ dày', N'Đã khám và cấp thuốc';
+
+    INSERT INTO PhieuNhapVien (MaBenhNhan, MaLoaiDoiTuongThanhToan, MaBacSi,
+                               NgayNhapVien, LyDoNhapVien, ChanDoanSoBo, GhiChu)
+    SELECT (SELECT MaBenhNhan FROM BenhNhan WHERE SoCCCD = '001200000002'),
+           (SELECT MaLoai FROM LoaiDoiTuongThanhToan WHERE TenLoai = N'Bảo hiểm y tế'),
+           (SELECT MaNguoiDung FROM NguoiDung WHERE TenDangNhap = 'bs.tranthi'),
+           SYSDATETIME(), N'Sốt cao', N'Viêm đường hô hấp', N'Đã nhận vào phòng điều trị';
 END;
 GO
 
--- 11. Dong bo TrangThai giuong voi phieu nhap vien con hieu luc (khong de Bao tri)
-UPDATE G
-SET G.TrangThai = CASE WHEN PN.MaPhieuNhapVien IS NOT NULL THEN N'Đang dùng' ELSE N'Trống' END,
-    G.NgaySua = CASE WHEN G.TrangThai <> CASE WHEN PN.MaPhieuNhapVien IS NOT NULL THEN N'Đang dùng' ELSE N'Trống' END
-                     THEN SYSDATETIME() ELSE G.NgaySua END
-FROM Giuong G
-OUTER APPLY (
-    SELECT TOP (1) P.MaPhieuNhapVien
-    FROM PhieuNhapVien P
-    WHERE P.MaGiuong = G.MaGiuong AND P.DaHuy = 0
-) PN
-WHERE G.TrangThai <> N'Bảo trì';
-GO
-
--- 12. Dong bo DotDieuTri + PhanGiuong tu PhieuNhapVien (chay lai duoc)
+-- 11. Dong bo DotDieuTri tu PhieuNhapVien (chay lai duoc)
 INSERT INTO DotDieuTri (MaBenhNhan, MaPhieuNhap, NgayVao, TrangThai)
 SELECT PN.MaBenhNhan, PN.MaPhieuNhapVien, PN.NgayNhapVien,
        CASE WHEN PN.DaHuy = 1 THEN N'Đã đóng' ELSE N'Đang điều trị' END
@@ -195,10 +201,21 @@ FROM PhieuNhapVien PN
 WHERE NOT EXISTS (SELECT 1 FROM DotDieuTri D WHERE D.MaPhieuNhap = PN.MaPhieuNhapVien);
 GO
 
+-- 12. Dong bo PhanGiuong tu DotDieuTri (chay lai duoc)
 INSERT INTO PhanGiuong (MaDotDieuTri, MaGiuong, NgayBatDau, NgayKetThuc)
-SELECT D.MaDotDieuTri, PN.MaGiuong, PN.NgayNhapVien,
-       CASE WHEN PN.DaHuy = 1 THEN PN.DaHuyVaoThoiDiem ELSE NULL END
+SELECT D.MaDotDieuTri,
+       CASE BN.SoCCCD
+            WHEN '001200000002' THEN (SELECT MaGiuong FROM Giuong WHERE TenGiuong = N'G201-1')
+            ELSE (SELECT MaGiuong FROM Giuong WHERE TenGiuong = N'G101-1')
+       END,
+       D.NgayVao,
+       CASE WHEN D.TrangThai = N'Đã đóng' THEN D.NgayRa ELSE NULL END
 FROM DotDieuTri D
-INNER JOIN PhieuNhapVien PN ON PN.MaPhieuNhapVien = D.MaPhieuNhap
+INNER JOIN BenhNhan BN ON BN.MaBenhNhan = D.MaBenhNhan
 WHERE NOT EXISTS (SELECT 1 FROM PhanGiuong PG WHERE PG.MaDotDieuTri = D.MaDotDieuTri);
+GO
+
+-- 13. Giuong.TrangThai chi luu Trong/Bao tri; "Dang dung" duoc suy tu PhanGiuong dang mo
+UPDATE Giuong SET TrangThai = N'Trống', NgaySua = SYSDATETIME()
+WHERE TrangThai = N'Đang dùng';
 GO

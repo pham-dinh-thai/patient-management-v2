@@ -17,7 +17,13 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
             using SqlCommand sqlCommand = new SqlCommand(
                 $"""
                 SELECT G.MaGiuong, G.MaPhong, P.TenPhong, K.TenKhoa, G.TenGiuong, G.LoaiGiuong,
-                       G.GiaGiuong, G.TrangThai, G.DaXoa, G.DaXoaVaoThoiDiem, G.NgayTao, G.NgaySua
+                       G.GiaGiuong,
+                       CASE WHEN G.TrangThai = N'Bảo trì' THEN N'Bảo trì'
+                            WHEN EXISTS (SELECT 1 FROM PhanGiuong PG
+                                         WHERE PG.MaGiuong = G.MaGiuong AND PG.DaXoa = 0
+                                           AND PG.NgayKetThuc IS NULL) THEN N'Đang dùng'
+                            ELSE N'Trống' END AS TrangThai,
+                       G.DaXoa, G.DaXoaVaoThoiDiem, G.NgayTao, G.NgaySua
                 FROM Giuong G
                 INNER JOIN Phong P ON P.MaPhong = G.MaPhong
                 INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
@@ -87,16 +93,18 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
                            CASE WHEN G.TrangThai = N'Bảo trì' THEN N'Bảo trì'
                                 WHEN PN.MaPhieuNhapVien IS NOT NULL THEN N'Đang dùng'
                                 ELSE N'Trống' END AS TinhTrang,
-                           PN.MaPhieuNhapVien, PN.HoTen AS HoTenBenhNhan, PN.NgayNhapVien
+                           PN.MaPhieuNhapVien, PN.HoTen AS HoTenBenhNhan, PN.NgayVao AS NgayNhapVien
                     FROM Giuong G
                     INNER JOIN Phong P ON P.MaPhong = G.MaPhong
                     INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
                     OUTER APPLY (
-                        SELECT TOP (1) PNM.MaPhieuNhapVien, PNM.NgayNhapVien, BNM.HoTen
-                        FROM PhieuNhapVien PNM
-                        INNER JOIN BenhNhan BNM ON BNM.MaBenhNhan = PNM.MaBenhNhan
-                        WHERE PNM.MaGiuong = G.MaGiuong AND PNM.DaHuy = 0
-                        ORDER BY PNM.NgayNhapVien DESC, PNM.MaPhieuNhapVien DESC
+                        SELECT TOP (1) D.MaPhieuNhap AS MaPhieuNhapVien, D.NgayVao, BNM.HoTen
+                        FROM PhanGiuong PG
+                        INNER JOIN DotDieuTri D ON D.MaDotDieuTri = PG.MaDotDieuTri
+                        INNER JOIN BenhNhan BNM ON BNM.MaBenhNhan = D.MaBenhNhan
+                        WHERE PG.MaGiuong = G.MaGiuong AND PG.DaXoa = 0 AND PG.NgayKetThuc IS NULL
+                          AND D.DaXoa = 0
+                        ORDER BY PG.NgayBatDau DESC, PG.MaPhanGiuong DESC
                     ) PN
                     WHERE G.DaXoa = 0 AND P.DaXoa = 0 AND K.DaXoa = 0
                 ) GiuongTinhTrang
@@ -219,32 +227,6 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
             }
 
             return now;
-        }
-
-        public void UpdateTrangThai(UnitOfWork uow, UpdateTrangThaiGiuongDto dto)
-        {
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                UPDATE Giuong
-                SET TrangThai = @TrangThai,
-                    NgaySua = SYSDATETIME()
-                WHERE MaGiuong = @MaGiuong AND DaXoa = 0
-                  AND TrangThai <> N'Bảo trì'
-                  AND (@TrangThai <> N'Trống'
-                       OR NOT EXISTS (SELECT 1 FROM PhieuNhapVien P
-                                      WHERE P.MaGiuong = @MaGiuong AND P.DaHuy = 0))
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@TrangThai", System.Data.SqlDbType.NVarChar).Value = dto.TrangThai;
-            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = dto.MaGiuong;
-
-            if (sqlCommand.ExecuteNonQuery() == 0)
-            {
-                throw new ArgumentException($"Không thể cập nhật trạng thái giường {dto.MaGiuong} (giường đang bảo trì, vẫn còn phiếu nhập viện còn hiệu lực hoặc không tồn tại)");
-            }
         }
 
         public DateTime Delete(UnitOfWork uow, int maGiuong)

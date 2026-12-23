@@ -10,8 +10,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien.ReadModels
             NgayNhapVien = model.NgayNhapVien,
             HoTenBenhNhan = model.BenhNhan?.HoTen,
             TenLoaiDoiTuongThanhToan = model.LoaiDoiTuongThanhToan?.TenLoai,
-            TenPhong = model.GiuongBanDau?.Phong?.TenPhong,
-            TenGiuong = model.GiuongBanDau?.TenGiuong,
             HoTenBacSi = model.BacSi?.HoTenNguoiDung,
             DaHuy = model.DaHuy
         };
@@ -21,7 +19,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien.ReadModels
             MaPhieuNhapVien = model.MaPhieuNhapVien,
             MaBenhNhan = model.BenhNhan?.MaBenhNhan,
             MaLoaiDoiTuongThanhToan = model.LoaiDoiTuongThanhToan?.MaLoai,
-            MaGiuong = model.GiuongBanDau?.MaGiuong,
             MaBacSi = model.BacSi?.MaNguoiDung,
             LyDoNhapVien = model.LyDoNhapVien,
             ChanDoanSoBo = model.ChanDoanSoBo,

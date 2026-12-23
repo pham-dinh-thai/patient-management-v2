@@ -40,7 +40,9 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             sidebarLine = new Panel();
             buttonQuanLyBenhNhan = new Button();
             buttonTiepNhanBenhNhan = new Button();
+            buttonQuanLyDotDieuTri = new Button();
             buttonTinhTrangGiuong = new Button();
+            buttonLichSuPhanGiuong = new Button();
             panelNoiDung = new Panel();
             panelHeader.SuspendLayout();
             panelUserInfo.SuspendLayout();
@@ -141,7 +143,9 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             panelSidebar.BackColor = Color.FromArgb(19, 78, 74);
             panelSidebar.Controls.Add(labelTenVaiTro);
             panelSidebar.Controls.Add(sidebarLine);
+            panelSidebar.Controls.Add(buttonLichSuPhanGiuong);
             panelSidebar.Controls.Add(buttonTinhTrangGiuong);
+            panelSidebar.Controls.Add(buttonQuanLyDotDieuTri);
             panelSidebar.Controls.Add(buttonTiepNhanBenhNhan);
             panelSidebar.Controls.Add(buttonQuanLyBenhNhan);
             panelSidebar.Dock = DockStyle.Left;
@@ -209,6 +213,26 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonTiepNhanBenhNhan.UseVisualStyleBackColor = false;
             buttonTiepNhanBenhNhan.Click += buttonTiepNhanBenhNhan_Click;
             // 
+            // buttonQuanLyDotDieuTri
+            // 
+            buttonQuanLyDotDieuTri.BackColor = Color.Transparent;
+            buttonQuanLyDotDieuTri.Cursor = Cursors.Hand;
+            buttonQuanLyDotDieuTri.FlatAppearance.BorderSize = 0;
+            buttonQuanLyDotDieuTri.FlatAppearance.MouseDownBackColor = Color.FromArgb(15, 62, 59);
+            buttonQuanLyDotDieuTri.FlatAppearance.MouseOverBackColor = Color.FromArgb(27, 106, 100);
+            buttonQuanLyDotDieuTri.FlatStyle = FlatStyle.Flat;
+            buttonQuanLyDotDieuTri.Font = new Font("Segoe UI", 10F);
+            buttonQuanLyDotDieuTri.ForeColor = Color.White;
+            buttonQuanLyDotDieuTri.Location = new Point(0, 186);
+            buttonQuanLyDotDieuTri.Name = "buttonQuanLyDotDieuTri";
+            buttonQuanLyDotDieuTri.Padding = new Padding(16, 0, 0, 0);
+            buttonQuanLyDotDieuTri.Size = new Size(200, 42);
+            buttonQuanLyDotDieuTri.TabIndex = 4;
+            buttonQuanLyDotDieuTri.Text = "Quản lý đợt điều trị";
+            buttonQuanLyDotDieuTri.TextAlign = ContentAlignment.MiddleLeft;
+            buttonQuanLyDotDieuTri.UseVisualStyleBackColor = false;
+            buttonQuanLyDotDieuTri.Click += buttonQuanLyDotDieuTri_Click;
+            // 
             // buttonTinhTrangGiuong
             // 
             buttonTinhTrangGiuong.BackColor = Color.Transparent;
@@ -219,15 +243,35 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonTinhTrangGiuong.FlatStyle = FlatStyle.Flat;
             buttonTinhTrangGiuong.Font = new Font("Segoe UI", 10F);
             buttonTinhTrangGiuong.ForeColor = Color.White;
-            buttonTinhTrangGiuong.Location = new Point(0, 186);
+            buttonTinhTrangGiuong.Location = new Point(0, 234);
             buttonTinhTrangGiuong.Name = "buttonTinhTrangGiuong";
             buttonTinhTrangGiuong.Padding = new Padding(16, 0, 0, 0);
             buttonTinhTrangGiuong.Size = new Size(200, 42);
-            buttonTinhTrangGiuong.TabIndex = 4;
+            buttonTinhTrangGiuong.TabIndex = 5;
             buttonTinhTrangGiuong.Text = "Tình trạng giường";
             buttonTinhTrangGiuong.TextAlign = ContentAlignment.MiddleLeft;
             buttonTinhTrangGiuong.UseVisualStyleBackColor = false;
             buttonTinhTrangGiuong.Click += buttonTinhTrangGiuong_Click;
+            // 
+            // buttonLichSuPhanGiuong
+            // 
+            buttonLichSuPhanGiuong.BackColor = Color.Transparent;
+            buttonLichSuPhanGiuong.Cursor = Cursors.Hand;
+            buttonLichSuPhanGiuong.FlatAppearance.BorderSize = 0;
+            buttonLichSuPhanGiuong.FlatAppearance.MouseDownBackColor = Color.FromArgb(15, 62, 59);
+            buttonLichSuPhanGiuong.FlatAppearance.MouseOverBackColor = Color.FromArgb(27, 106, 100);
+            buttonLichSuPhanGiuong.FlatStyle = FlatStyle.Flat;
+            buttonLichSuPhanGiuong.Font = new Font("Segoe UI", 10F);
+            buttonLichSuPhanGiuong.ForeColor = Color.White;
+            buttonLichSuPhanGiuong.Location = new Point(0, 282);
+            buttonLichSuPhanGiuong.Name = "buttonLichSuPhanGiuong";
+            buttonLichSuPhanGiuong.Padding = new Padding(16, 0, 0, 0);
+            buttonLichSuPhanGiuong.Size = new Size(200, 42);
+            buttonLichSuPhanGiuong.TabIndex = 6;
+            buttonLichSuPhanGiuong.Text = "Lịch sử phân giường";
+            buttonLichSuPhanGiuong.TextAlign = ContentAlignment.MiddleLeft;
+            buttonLichSuPhanGiuong.UseVisualStyleBackColor = false;
+            buttonLichSuPhanGiuong.Click += buttonLichSuPhanGiuong_Click;
             // 
             // panelNoiDung
             // 
@@ -273,7 +317,9 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private Panel sidebarLine;
         private Button buttonQuanLyBenhNhan;
         private Button buttonTiepNhanBenhNhan;
+        private Button buttonQuanLyDotDieuTri;
         private Button buttonTinhTrangGiuong;
+        private Button buttonLichSuPhanGiuong;
         private Panel panelNoiDung;
     }
 }

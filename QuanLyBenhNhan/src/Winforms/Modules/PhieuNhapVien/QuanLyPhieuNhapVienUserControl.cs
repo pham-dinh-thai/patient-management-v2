@@ -20,8 +20,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             NgayNhapVien.DataPropertyName = "NgayNhapVien";
             HoTenBenhNhan.DataPropertyName = "HoTenBenhNhan";
             TenLoaiDoiTuong.DataPropertyName = "TenLoaiDoiTuongThanhToan";
-            TenPhong.DataPropertyName = "TenPhong";
-            TenGiuong.DataPropertyName = "TenGiuong";
             HoTenBacSi.DataPropertyName = "HoTenBacSi";
 
             dataGridViewPhieuNhapVien.DefaultCellStyle.NullValue = "null";

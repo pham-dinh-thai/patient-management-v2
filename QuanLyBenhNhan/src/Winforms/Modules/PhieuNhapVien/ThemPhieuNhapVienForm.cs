@@ -1,13 +1,11 @@
 using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Modules.BenhNhan;
-using QuanLyBenhNhan.src.App.Modules.Giuong;
 using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan;
 using QuanLyBenhNhan.src.App.Modules.NguoiDung;
 using QuanLyBenhNhan.src.App.Modules.PhieuNhapVien;
 using QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos;
 using QuanLyBenhNhan.Winforms.Modules.BenhNhan.ReadModels;
-using QuanLyBenhNhan.Winforms.Modules.Giuong.ReadModels;
 using QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan.ReadModels;
 using QuanLyBenhNhan.Winforms.Modules.NguoiDung.ReadModels;
 using System;
@@ -21,7 +19,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
         private readonly PhieuNhapVienController _phieuNhapVienController = PhieuNhapVienFactory.CreateController();
         private readonly BenhNhanController _benhNhanController = BenhNhanFactory.CreateController();
         private readonly LoaiDoiTuongThanhToanController _loaiController = LoaiDoiTuongThanhToanFactory.CreateController();
-        private readonly GiuongController _giuongController = GiuongFactory.CreateController();
         private readonly NguoiDungController _nguoiDungController = NguoiDungFactory.CreateController();
 
         public ThemPhieuNhapVienForm()
@@ -46,14 +43,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             comboBoxLoaiDoiTuong.DisplayMember = "TenLoai";
             comboBoxLoaiDoiTuong.ValueMember = "MaLoai";
 
-            comboBoxGiuong.DataSource = _giuongController.GetTinhTrang()
-                .Select(x => x.ToTinhTrangGiuongReadModel())
-                .Where(x => x.TinhTrang == "Trống")
-                .Select(x => new { x.MaGiuong, TenHienThi = $"{x.TenKhoa} - {x.TenPhong} - {x.TenGiuong}" })
-                .ToList();
-            comboBoxGiuong.DisplayMember = "TenHienThi";
-            comboBoxGiuong.ValueMember = "MaGiuong";
-
             comboBoxBacSi.DataSource = _nguoiDungController.GetAll()
                 .Select(x => x.ToQuanLyNguoiDungReadModel())
                 .Where(x => x.MaVaiTro == (int)Role.BacSi)
@@ -64,7 +53,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
 
             buttonLuu.Enabled = comboBoxBenhNhan.Items.Count > 0
                 && comboBoxLoaiDoiTuong.Items.Count > 0
-                && comboBoxGiuong.Items.Count > 0
                 && comboBoxBacSi.Items.Count > 0;
         }
 
@@ -77,10 +65,9 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
         {
             if (comboBoxBenhNhan.SelectedValue is not int maBenhNhan
                 || comboBoxLoaiDoiTuong.SelectedValue is not int maLoai
-                || comboBoxGiuong.SelectedValue is not int maGiuong
                 || comboBoxBacSi.SelectedValue is not int maBacSi)
             {
-                MessageBox.Show("Vui lòng chọn đủ bệnh nhân, đối tượng thanh toán, giường và bác sĩ");
+                MessageBox.Show("Vui lòng chọn đủ bệnh nhân, đối tượng thanh toán và bác sĩ");
                 return;
             }
 
@@ -89,7 +76,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
                 var dto = new CreatePhieuNhapVienDto(
                     maBenhNhan,
                     maLoai,
-                    maGiuong,
                     maBacSi,
                     textBoxLyDoNhapVien.Text,
                     textBoxChanDoanSoBo.Text,

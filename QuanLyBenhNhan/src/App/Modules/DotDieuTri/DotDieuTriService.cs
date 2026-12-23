@@ -12,6 +12,18 @@ namespace QuanLyBenhNhan.src.App.Modules.DotDieuTri
             _dotDieuTriRepository = dotDieuTriRepository;
         }
 
+        public List<DotDieuTriModel> GetAll(string? tuKhoa = null)
+        {
+            using UnitOfWork uow = new UnitOfWork();
+            return _dotDieuTriRepository.GetAll(uow, tuKhoa);
+        }
+
+        public List<DotDieuTriModel> GetDangDieuTri(string? tuKhoa = null)
+        {
+            using UnitOfWork uow = new UnitOfWork();
+            return _dotDieuTriRepository.GetDangDieuTri(uow, tuKhoa);
+        }
+
         public List<DotDieuTriModel> GetDangDieuTriChuaXuat(string? tuKhoa = null)
         {
             using UnitOfWork uow = new UnitOfWork();

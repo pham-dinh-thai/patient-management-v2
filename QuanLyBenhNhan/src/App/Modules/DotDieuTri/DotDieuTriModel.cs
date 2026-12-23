@@ -12,6 +12,7 @@ namespace QuanLyBenhNhan.src.App.Modules.DotDieuTri
         public int? MaPhieuXuat { get; set; }
         public DateTime? NgayVao { get; set; }
         public DateTime? NgayRa { get; set; }
+        public DateTime? NgayXuatVien { get; set; }
         public string? TrangThai { get; set; }
         public GiuongModel? GiuongHienTai { get; set; }
         public DateTime? NgayTao { get; set; }

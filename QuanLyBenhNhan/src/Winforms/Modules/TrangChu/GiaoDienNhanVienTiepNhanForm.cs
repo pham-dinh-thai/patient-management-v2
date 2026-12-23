@@ -1,7 +1,9 @@
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung;
 using QuanLyBenhNhan.Winforms.Modules.BenhNhan;
+using QuanLyBenhNhan.Winforms.Modules.DotDieuTri;
 using QuanLyBenhNhan.Winforms.Modules.Giuong;
+using QuanLyBenhNhan.Winforms.Modules.PhanGiuong;
 using QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien;
 using System;
 using System.Linq;
@@ -27,9 +29,19 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             MoTrang(new QuanLyPhieuNhapVienUserControl());
         }
 
+        private void buttonQuanLyDotDieuTri_Click(object? sender, EventArgs e)
+        {
+            MoTrang(new QuanLyDotDieuTriUserControl());
+        }
+
         private void buttonTinhTrangGiuong_Click(object? sender, EventArgs e)
         {
             MoTrang(new TinhTrangGiuongUserControl());
+        }
+
+        private void buttonLichSuPhanGiuong_Click(object? sender, EventArgs e)
+        {
+            MoTrang(new QuanLyPhanGiuongUserControl());
         }
 
         private void MoTrang(UserControl trang)

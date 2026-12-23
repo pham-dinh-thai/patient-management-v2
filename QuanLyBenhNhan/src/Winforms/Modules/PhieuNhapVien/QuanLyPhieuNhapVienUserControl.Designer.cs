@@ -33,8 +33,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             NgayNhapVien = new DataGridViewTextBoxColumn();
             HoTenBenhNhan = new DataGridViewTextBoxColumn();
             TenLoaiDoiTuong = new DataGridViewTextBoxColumn();
-            TenPhong = new DataGridViewTextBoxColumn();
-            TenGiuong = new DataGridViewTextBoxColumn();
             HoTenBacSi = new DataGridViewTextBoxColumn();
             panelButtons = new Panel();
             buttonXoaPhieuNhapVien = new Button();
@@ -57,8 +55,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             dataGridViewPhieuNhapVien.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridViewPhieuNhapVien.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewPhieuNhapVien.Columns.AddRange(new DataGridViewColumn[] {
-                MaPhieuNhapVien, NgayNhapVien, HoTenBenhNhan, TenLoaiDoiTuong,
-                TenPhong, TenGiuong, HoTenBacSi });
+                MaPhieuNhapVien, NgayNhapVien, HoTenBenhNhan, TenLoaiDoiTuong, HoTenBacSi });
             dataGridViewPhieuNhapVien.Location = new Point(0, 92);
             dataGridViewPhieuNhapVien.MultiSelect = false;
             dataGridViewPhieuNhapVien.Name = "dataGridViewPhieuNhapVien";
@@ -95,20 +92,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             TenLoaiDoiTuong.MinimumWidth = 6;
             TenLoaiDoiTuong.Name = "TenLoaiDoiTuong";
             TenLoaiDoiTuong.ReadOnly = true;
-            // 
-            // TenPhong
-            // 
-            TenPhong.HeaderText = "Phòng";
-            TenPhong.MinimumWidth = 6;
-            TenPhong.Name = "TenPhong";
-            TenPhong.ReadOnly = true;
-            // 
-            // TenGiuong
-            // 
-            TenGiuong.HeaderText = "Giường";
-            TenGiuong.MinimumWidth = 6;
-            TenGiuong.Name = "TenGiuong";
-            TenGiuong.ReadOnly = true;
             // 
             // HoTenBacSi
             // 
@@ -223,8 +206,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
         private DataGridViewTextBoxColumn NgayNhapVien;
         private DataGridViewTextBoxColumn HoTenBenhNhan;
         private DataGridViewTextBoxColumn TenLoaiDoiTuong;
-        private DataGridViewTextBoxColumn TenPhong;
-        private DataGridViewTextBoxColumn TenGiuong;
         private DataGridViewTextBoxColumn HoTenBacSi;
         private Panel panelButtons;
         private Button buttonXoaPhieuNhapVien;

@@ -123,8 +123,6 @@ CREATE TABLE PhieuNhapVien (
         FOREIGN KEY REFERENCES BenhNhan(MaBenhNhan),
     MaLoaiDoiTuongThanhToan INT NOT NULL
         FOREIGN KEY REFERENCES LoaiDoiTuongThanhToan(MaLoai),
-    MaGiuong INT NOT NULL
-        FOREIGN KEY REFERENCES Giuong(MaGiuong),
     MaBacSi INT NOT NULL
         FOREIGN KEY REFERENCES NguoiDung(MaNguoiDung),
     NgayNhapVien DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
@@ -139,12 +137,9 @@ CREATE TABLE PhieuNhapVien (
 );
 GO
 
--- Moi benh nhan / moi giuong chi co 1 phieu nhap vien con hieu luc (DaHuy = 0)
+-- Moi benh nhan chi co 1 phieu nhap vien con hieu luc (DaHuy = 0)
 CREATE UNIQUE INDEX UQ_PhieuNhapVien_BenhNhanHieuLuc
     ON PhieuNhapVien(MaBenhNhan) WHERE DaHuy = 0;
-GO
-CREATE UNIQUE INDEX UQ_PhieuNhapVien_GiuongHieuLuc
-    ON PhieuNhapVien(MaGiuong) WHERE DaHuy = 0;
 GO
 
 -- Dot dieu tri duoc sinh tu dong khi lap phieu nhap vien

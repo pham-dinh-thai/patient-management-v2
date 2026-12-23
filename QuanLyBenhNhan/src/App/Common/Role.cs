@@ -8,6 +8,7 @@ namespace QuanLyBenhNhan.App.Common
     {
         QuanTri = 1,
         NhanVienTiepNhan = 2,
-        BacSi = 3
+        BacSi = 3,
+        ThuNgan = 4
     }
 }

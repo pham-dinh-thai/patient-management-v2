@@ -9,7 +9,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos
     {
         public int MaBenhNhan { get; set; }
         public int MaLoaiDoiTuongThanhToan { get; set; }
-        public int MaGiuong { get; set; }
         public int MaBacSi { get; set; }
         public string LyDoNhapVien { get; set; }
         public string ChanDoanSoBo { get; set; }
@@ -18,16 +17,15 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos
         public CreatePhieuNhapVienDto(
             int maBenhNhan,
             int maLoaiDoiTuongThanhToan,
-            int maGiuong,
             int maBacSi,
             string lyDoNhapVien,
             string chanDoanSoBo,
             string ghiChu
         )
         {
-            if (maBenhNhan <= 0 || maLoaiDoiTuongThanhToan <= 0 || maGiuong <= 0 || maBacSi <= 0)
+            if (maBenhNhan <= 0 || maLoaiDoiTuongThanhToan <= 0 || maBacSi <= 0)
             {
-                throw new ArgumentException("Vui lòng chọn đủ bệnh nhân, đối tượng thanh toán, giường và bác sĩ");
+                throw new ArgumentException("Vui lòng chọn đủ bệnh nhân, đối tượng thanh toán và bác sĩ");
             }
 
             lyDoNhapVien = lyDoNhapVien?.Trim() ?? string.Empty;
@@ -40,7 +38,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos
 
             MaBenhNhan = maBenhNhan;
             MaLoaiDoiTuongThanhToan = maLoaiDoiTuongThanhToan;
-            MaGiuong = maGiuong;
             MaBacSi = maBacSi;
             LyDoNhapVien = lyDoNhapVien;
             ChanDoanSoBo = chanDoanSoBo;

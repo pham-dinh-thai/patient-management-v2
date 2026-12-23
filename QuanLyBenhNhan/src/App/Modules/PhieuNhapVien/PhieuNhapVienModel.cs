@@ -1,5 +1,4 @@
 using QuanLyBenhNhan.src.App.Modules.BenhNhan;
-using QuanLyBenhNhan.src.App.Modules.Giuong;
 using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan;
 using QuanLyBenhNhan.src.App.Modules.NguoiDung;
 using System;
@@ -11,7 +10,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
         public int? MaPhieuNhapVien { get; set; }
         public BenhNhanModel? BenhNhan { get; set; }
         public LoaiDoiTuongThanhToanModel? LoaiDoiTuongThanhToan { get; set; }
-        public GiuongModel? GiuongBanDau { get; set; }
         public NguoiDungModel? BacSi { get; set; }
         public DateTime? NgayNhapVien { get; set; }
         public string? LyDoNhapVien { get; set; }

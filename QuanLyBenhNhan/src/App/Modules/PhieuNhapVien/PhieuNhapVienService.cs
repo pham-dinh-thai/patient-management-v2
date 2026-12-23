@@ -1,7 +1,6 @@
 ﻿using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Common;
 using QuanLyBenhNhan.src.App.Modules.DotDieuTri;
-using QuanLyBenhNhan.src.App.Modules.Giuong;
 using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
 using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
 using QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos;
@@ -16,21 +15,18 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
     {
         private readonly PhieuNhapVienRepository _phieuNhapVienRepository;
         private readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
-        private readonly GiuongRepository _giuongRepository;
         private readonly DotDieuTriRepository _dotDieuTriRepository;
         private readonly PhanGiuong.PhanGiuongRepository _phanGiuongRepository;
 
         public PhieuNhapVienService(
             PhieuNhapVienRepository phieuNhapVienRepository,
             NhatKyHoatDongRepository nhatKyHoatDongRepository,
-            GiuongRepository giuongRepository,
             DotDieuTriRepository dotDieuTriRepository,
             PhanGiuong.PhanGiuongRepository phanGiuongRepository
         )
         {
             _phieuNhapVienRepository = phieuNhapVienRepository;
             _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
-            _giuongRepository = giuongRepository;
             _dotDieuTriRepository = dotDieuTriRepository;
             _phanGiuongRepository = phanGiuongRepository;
         }
@@ -46,10 +42,8 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             using UnitOfWork uow = new UnitOfWork();
 
             var (maPhieuNhapVien, ngayTao) = _phieuNhapVienRepository.Create(uow, dto);
-            _giuongRepository.UpdateTrangThai(uow, new Giuong.Dtos.UpdateTrangThaiGiuongDto(dto.MaGiuong, "Đang dùng"));
 
-            var (maDotDieuTri, ngayVao) = _dotDieuTriRepository.Create(uow, maPhieuNhapVien, ngayTao);
-            _phanGiuongRepository.Create(uow, maDotDieuTri, dto.MaGiuong, ngayVao);
+            var (maDotDieuTri, _) = _dotDieuTriRepository.Create(uow, maPhieuNhapVien, ngayTao);
 
             string tacNhan = LoginSession.Current.MaNguoiDung == 0 ? "Hệ thống" : $"{LoginSession.Current.MaNguoiDung}";
             string tenDangNhap = tacNhan == "Hệ thống" ? "Hệ thống" : LoginSession.Current.TenDangNhap;
@@ -69,7 +63,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                         MaDotDieuTri = maDotDieuTri,
                         dto.MaBenhNhan,
                         dto.MaLoaiDoiTuongThanhToan,
-                        dto.MaGiuong,
                         dto.MaBacSi
                     },
                     ThoiGian = ngayTao
@@ -90,9 +83,7 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
         {
             using UnitOfWork uow = new UnitOfWork();
 
-            var (ngayHuy, maGiuong, maDotDieuTri) = _phieuNhapVienRepository.Delete(uow, dto.MaPhieuNhapVien, dto.LyDoHuy);
-
-            _giuongRepository.UpdateTrangThai(uow, new Giuong.Dtos.UpdateTrangThaiGiuongDto(maGiuong, "Trống"));
+            var (ngayHuy, maDotDieuTri) = _phieuNhapVienRepository.Delete(uow, dto.MaPhieuNhapVien, dto.LyDoHuy);
 
             if (maDotDieuTri > 0)
             {

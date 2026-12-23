@@ -2,11 +2,9 @@
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Common;
 using QuanLyBenhNhan.src.App.Modules.BenhNhan;
-using QuanLyBenhNhan.src.App.Modules.Giuong;
 using QuanLyBenhNhan.src.App.Modules.LoaiDoiTuongThanhToan;
 using QuanLyBenhNhan.src.App.Modules.NguoiDung;
 using QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos;
-using QuanLyBenhNhan.src.App.Modules.Phong;
 using System;
 using System.Collections.Generic;
 
@@ -21,19 +19,15 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                 SELECT PN.MaPhieuNhapVien, PN.NgayNhapVien, PN.DaHuy,
                        BN.HoTen,
                        L.TenLoai,
-                       G.TenGiuong,
-                       P.TenPhong,
                        ND.HoTenNguoiDung
                 FROM PhieuNhapVien PN
                 INNER JOIN BenhNhan BN ON BN.MaBenhNhan = PN.MaBenhNhan
                 INNER JOIN LoaiDoiTuongThanhToan L ON L.MaLoai = PN.MaLoaiDoiTuongThanhToan
-                INNER JOIN Giuong G ON G.MaGiuong = PN.MaGiuong
-                INNER JOIN Phong P ON P.MaPhong = G.MaPhong
                 INNER JOIN NguoiDung ND ON ND.MaNguoiDung = PN.MaBacSi
                 WHERE (@TuKhoa IS NULL OR @TuKhoa = N'' OR
                        CAST(PN.MaPhieuNhapVien AS NVARCHAR(20)) LIKE N'%' + @TuKhoa + N'%' OR
                        BN.HoTen LIKE N'%' + @TuKhoa + N'%' OR
-                       G.TenGiuong LIKE N'%' + @TuKhoa + N'%')
+                       BN.SoCCCD LIKE N'%' + @TuKhoa + N'%')
                 ORDER BY PN.MaPhieuNhapVien DESC
                 """,
                 uow.Connection,
@@ -61,14 +55,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                     {
                         TenLoai = reader.GetString(reader.GetOrdinal("TenLoai"))
                     },
-                    GiuongBanDau = new GiuongModel
-                    {
-                        TenGiuong = reader.GetString(reader.GetOrdinal("TenGiuong")),
-                        Phong = new PhongModel
-                        {
-                            TenPhong = reader.GetString(reader.GetOrdinal("TenPhong"))
-                        }
-                    },
                     BacSi = new NguoiDungModel
                     {
                         HoTenNguoiDung = reader.GetString(reader.GetOrdinal("HoTenNguoiDung"))
@@ -85,9 +71,9 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
 
             using SqlCommand sqlCommand = new SqlCommand(
                 """
-                INSERT INTO PhieuNhapVien(MaBenhNhan, MaLoaiDoiTuongThanhToan, MaGiuong, MaBacSi, LyDoNhapVien, ChanDoanSoBo, GhiChu)
+                INSERT INTO PhieuNhapVien(MaBenhNhan, MaLoaiDoiTuongThanhToan, MaBacSi, LyDoNhapVien, ChanDoanSoBo, GhiChu)
                 OUTPUT INSERTED.MaPhieuNhapVien, INSERTED.NgayTao
-                VALUES(@MaBenhNhan, @MaLoaiDoiTuongThanhToan, @MaGiuong, @MaBacSi, @LyDoNhapVien, @ChanDoanSoBo, @GhiChu)
+                VALUES(@MaBenhNhan, @MaLoaiDoiTuongThanhToan, @MaBacSi, @LyDoNhapVien, @ChanDoanSoBo, @GhiChu)
                 """,
                 uow.Connection,
                 uow.Transaction
@@ -95,7 +81,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
 
             sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = dto.MaBenhNhan;
             sqlCommand.Parameters.Add("@MaLoaiDoiTuongThanhToan", System.Data.SqlDbType.Int).Value = dto.MaLoaiDoiTuongThanhToan;
-            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = dto.MaGiuong;
             sqlCommand.Parameters.Add("@MaBacSi", System.Data.SqlDbType.Int).Value = dto.MaBacSi;
             sqlCommand.Parameters.Add("@LyDoNhapVien", System.Data.SqlDbType.NVarChar).Value = dto.LyDoNhapVien;
             sqlCommand.Parameters.Add("@ChanDoanSoBo", System.Data.SqlDbType.NVarChar).Value = dto.ChanDoanSoBo;
@@ -117,7 +102,7 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
         {
             using SqlCommand sqlCommand = new SqlCommand(
                 """
-                SELECT MaPhieuNhapVien, MaBenhNhan, MaLoaiDoiTuongThanhToan, MaGiuong, MaBacSi,
+                SELECT MaPhieuNhapVien, MaBenhNhan, MaLoaiDoiTuongThanhToan, MaBacSi,
                        LyDoNhapVien, ChanDoanSoBo, GhiChu, DaHuy, LyDoHuy
                 FROM PhieuNhapVien
                 WHERE MaPhieuNhapVien = @MaPhieuNhapVien
@@ -148,10 +133,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                 {
                     MaLoai = reader.GetInt32(reader.GetOrdinal("MaLoaiDoiTuongThanhToan"))
                 },
-                GiuongBanDau = new GiuongModel
-                {
-                    MaGiuong = reader.GetInt32(reader.GetOrdinal("MaGiuong"))
-                },
                 BacSi = new NguoiDungModel
                 {
                     MaNguoiDung = reader.GetInt32(reader.GetOrdinal("MaBacSi"))
@@ -168,7 +149,7 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             };
         }
 
-        public (DateTime ngayHuy, int maGiuong, int maDotDieuTri) Delete(UnitOfWork uow, int maPhieuNhapVien, string lyDoHuy)
+        public (DateTime ngayHuy, int maDotDieuTri) Delete(UnitOfWork uow, int maPhieuNhapVien, string lyDoHuy)
         {
             object? maDot = LayGiaTri(uow,
                 """
@@ -188,7 +169,7 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                     DaHuyVaoThoiDiem = SYSDATETIME(),
                     LyDoHuy = @LyDoHuy,
                     NgaySua = SYSDATETIME()
-                OUTPUT INSERTED.MaGiuong, INSERTED.DaHuyVaoThoiDiem
+                OUTPUT INSERTED.DaHuyVaoThoiDiem
                 WHERE MaPhieuNhapVien = @MaPhieuNhapVien AND DaHuy = 0
                 """,
                 uow.Connection,
@@ -206,7 +187,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             }
 
             return (reader.GetDateTime(reader.GetOrdinal("DaHuyVaoThoiDiem")),
-                    reader.GetInt32(reader.GetOrdinal("MaGiuong")),
                     maDot is null ? 0 : Convert.ToInt32(maDot));
         }
 
@@ -285,36 +265,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                 throw new ArgumentException("Bác sĩ phụ trách không hợp lệ (phải là tài khoản có vai trò Bác sĩ còn hoạt động)");
             }
 
-            string? trangThaiGiuong = LayChuoi(uow,
-                """
-                SELECT G.TrangThai
-                FROM Giuong G
-                INNER JOIN Phong P ON P.MaPhong = G.MaPhong
-                INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
-                WHERE G.MaGiuong = @Ma AND G.DaXoa = 0 AND P.DaXoa = 0 AND K.DaXoa = 0
-                """, dto.MaGiuong);
-
-            if (trangThaiGiuong is null)
-            {
-                throw new ArgumentException($"Giường mã {dto.MaGiuong} không tồn tại hoặc thuộc phòng/khoa đã bị xoá");
-            }
-
-            if (trangThaiGiuong == "Bảo trì")
-            {
-                throw new ArgumentException($"Giường mã {dto.MaGiuong} đang bảo trì, không thể lập phiếu nhập viện");
-            }
-
-            object? maPhieuGiuong = LayGiaTri(uow,
-                """
-                SELECT TOP (1) MaPhieuNhapVien FROM PhieuNhapVien
-                WHERE MaGiuong = @Ma AND DaHuy = 0
-                """, dto.MaGiuong);
-
-            if (maPhieuGiuong is not null)
-            {
-                throw new ArgumentException($"Giường mã {dto.MaGiuong} đang được dùng bởi phiếu nhập viện #{maPhieuGiuong}");
-            }
-
             object? maPhieuBenhNhan = LayGiaTri(uow,
                 """
                 SELECT TOP (1) MaPhieuNhapVien FROM PhieuNhapVien
@@ -330,12 +280,6 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
         private static int Dem(UnitOfWork uow, string sql, int ma, int? maThem = null)
         {
             return Convert.ToInt32(LayGiaTri(uow, sql, ma, maThem));
-        }
-
-        private static string? LayChuoi(UnitOfWork uow, string sql, int ma)
-        {
-            object? giaTri = LayGiaTri(uow, sql, ma);
-            return giaTri is null ? null : Convert.ToString(giaTri);
         }
 
         private static object? LayGiaTri(UnitOfWork uow, string sql, int ma, int? maThem = null)

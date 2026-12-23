@@ -5,7 +5,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien.ReadModels
         public int? MaPhieuNhapVien { get; set; }
         public int? MaBenhNhan { get; set; }
         public int? MaLoaiDoiTuongThanhToan { get; set; }
-        public int? MaGiuong { get; set; }
         public int? MaBacSi { get; set; }
         public string? LyDoNhapVien { get; set; }
         public string? ChanDoanSoBo { get; set; }
