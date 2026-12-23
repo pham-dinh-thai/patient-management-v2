@@ -21,16 +21,19 @@ namespace QuanLyBenhNhan.src.App.Modules.NguoiDung
 
         public void Create(CreateNguoiDungDto dto)
         {
+            GuardChecker.RequireRoles(Role.QuanTri);
             _nguoiDungService.Create(dto);
         }
 
         public void Update(UpdateNguoiDungDto dto)
         {
+            GuardChecker.RequireRoles(Role.QuanTri);
             _nguoiDungService.Update(dto);
         }
 
         public void Delete(int maNguoiDung)
         {
+            GuardChecker.RequireRoles(Role.QuanTri);
             _nguoiDungService.Delete(maNguoiDung);
         }
     }

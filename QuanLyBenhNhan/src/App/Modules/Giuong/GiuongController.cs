@@ -20,6 +20,13 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
             return _giuongService.GetAll(tuKhoa);
         }
 
+        public List<TinhTrangGiuongModel> GetTinhTrang(string? tuKhoa = null, string? tinhTrang = null)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
+
+            return _giuongService.GetTinhTrang(tuKhoa, tinhTrang);
+        }
+
         public void Create(CreateGiuongDto dto)
         {
             GuardChecker.RequireRoles(Role.QuanTri);

@@ -46,9 +46,9 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             comboBoxLoaiDoiTuong.DisplayMember = "TenLoai";
             comboBoxLoaiDoiTuong.ValueMember = "MaLoai";
 
-            comboBoxGiuong.DataSource = _giuongController.GetAll()
-                .Select(x => x.ToQuanLyGiuongReadModel())
-                .Where(x => x.TrangThai == "Trống")
+            comboBoxGiuong.DataSource = _giuongController.GetTinhTrang()
+                .Select(x => x.ToTinhTrangGiuongReadModel())
+                .Where(x => x.TinhTrang == "Trống")
                 .Select(x => new { x.MaGiuong, TenHienThi = $"{x.TenKhoa} - {x.TenPhong} - {x.TenGiuong}" })
                 .ToList();
             comboBoxGiuong.DisplayMember = "TenHienThi";

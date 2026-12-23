@@ -37,5 +37,19 @@ namespace QuanLyBenhNhan.Winforms.Modules.Giuong.ReadModels
             GiaGiuong = model.GiaGiuong,
             TrangThai = model.TrangThai
         };
+
+        public static TinhTrangGiuongReadModel ToTinhTrangGiuongReadModel(this TinhTrangGiuongModel model) => new()
+        {
+            MaGiuong = model.MaGiuong,
+            TenKhoa = model.TenKhoa,
+            TenPhong = model.TenPhong,
+            TenGiuong = model.TenGiuong,
+            LoaiGiuong = model.LoaiGiuong,
+            GiaGiuong = model.GiaGiuong,
+            TinhTrang = model.TinhTrang,
+            MaPhieuNhapVien = model.MaPhieuNhapVien,
+            HoTenBenhNhan = model.HoTenBenhNhan,
+            NgayNhapVien = model.NgayNhapVien
+        };
     }
 }

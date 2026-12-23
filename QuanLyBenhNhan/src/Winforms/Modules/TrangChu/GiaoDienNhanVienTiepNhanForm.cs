@@ -1,5 +1,7 @@
 using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung;
+using QuanLyBenhNhan.Winforms.Modules.BenhNhan;
+using QuanLyBenhNhan.Winforms.Modules.Giuong;
 using QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien;
 using System;
 using System.Linq;
@@ -15,9 +17,19 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             labelXinChao.Text = $"Xin chào, {LoginSession.Current.HoTenNguoiDung}";
         }
 
+        private void buttonQuanLyBenhNhan_Click(object? sender, EventArgs e)
+        {
+            MoTrang(new QuanLyBenhNhanUserControl());
+        }
+
         private void buttonTiepNhanBenhNhan_Click(object? sender, EventArgs e)
         {
             MoTrang(new QuanLyPhieuNhapVienUserControl());
+        }
+
+        private void buttonTinhTrangGiuong_Click(object? sender, EventArgs e)
+        {
+            MoTrang(new TinhTrangGiuongUserControl());
         }
 
         private void MoTrang(UserControl trang)

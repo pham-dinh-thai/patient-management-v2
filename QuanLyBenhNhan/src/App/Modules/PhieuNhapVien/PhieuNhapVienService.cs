@@ -1,5 +1,6 @@
 ﻿using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Common;
+using QuanLyBenhNhan.src.App.Modules.Giuong;
 using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
 using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong.Dtos;
 using QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos;
@@ -14,14 +15,17 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
     {
         private readonly PhieuNhapVienRepository _phieuNhapVienRepository;
         private readonly NhatKyHoatDongRepository _nhatKyHoatDongRepository;
+        private readonly GiuongRepository _giuongRepository;
 
         public PhieuNhapVienService(
             PhieuNhapVienRepository phieuNhapVienRepository,
-            NhatKyHoatDongRepository nhatKyHoatDongRepository
+            NhatKyHoatDongRepository nhatKyHoatDongRepository,
+            GiuongRepository giuongRepository
         )
         {
             _phieuNhapVienRepository = phieuNhapVienRepository;
             _nhatKyHoatDongRepository = nhatKyHoatDongRepository;
+            _giuongRepository = giuongRepository;
         }
 
         public List<PhieuNhapVienModel> GetAll(string? tuKhoa = null)
@@ -35,6 +39,7 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             using UnitOfWork uow = new UnitOfWork();
 
             var (maPhieuNhapVien, ngayTao) = _phieuNhapVienRepository.Create(uow, dto);
+            _giuongRepository.UpdateTrangThai(uow, new Giuong.Dtos.UpdateTrangThaiGiuongDto(dto.MaGiuong, "Đang dùng"));
 
             string tacNhan = LoginSession.Current.MaNguoiDung == 0 ? "Hệ thống" : $"{LoginSession.Current.MaNguoiDung}";
             string tenDangNhap = tacNhan == "Hệ thống" ? "Hệ thống" : LoginSession.Current.TenDangNhap;
@@ -70,57 +75,13 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             return _phieuNhapVienRepository.GetById(uow, maPhieuNhapVien);
         }
 
-        public void Update(UpdatePhieuNhapVienDto dto)
+        public void Delete(DeletePhieuNhapVienDto dto)
         {
             using UnitOfWork uow = new UnitOfWork();
 
-            DateTime ngaySua = _phieuNhapVienRepository.Update(uow, dto);
+            var (ngayHuy, maGiuong) = _phieuNhapVienRepository.Delete(uow, dto.MaPhieuNhapVien, dto.LyDoHuy);
 
-            string tacNhan = LoginSession.Current.MaNguoiDung == 0 ? "Hệ thống" : $"{LoginSession.Current.MaNguoiDung}";
-            string tenDangNhap = tacNhan == "Hệ thống" ? "Hệ thống" : LoginSession.Current.TenDangNhap;
-
-            _nhatKyHoatDongRepository.Create(uow, new CreateNhatKyHoatDongDto
-            {
-                ThoiDiemXayRa = ngaySua,
-                HanhDong = "Sửa phiếu nhập viện",
-                TacNhan = tacNhan,
-                DoiTuongBiTacDong = "PhieuNhapVien",
-                Metadata = JsonSerializer.Serialize(new
-                {
-                    MoTa = $"Người dùng {tenDangNhap} đã sửa phiếu nhập viện mã {dto.MaPhieuNhapVien}",
-                    ChiTiet = new
-                    {
-                        dto.MaPhieuNhapVien,
-                        dto.MaBenhNhan,
-                        dto.MaLoaiDoiTuongThanhToan,
-                        dto.MaGiuong,
-                        dto.MaBacSi
-                    },
-                    ThoiGian = ngaySua
-                }),
-                DiaChiIp = NetworkHelper.GetLocalIp()
-            });
-
-            uow.Commit();
-        }
-
-        public void Huy(int maPhieuNhapVien, string lyDoHuy)
-        {
-            if (string.IsNullOrWhiteSpace(lyDoHuy))
-            {
-                throw new ArgumentException("Lý do huỷ không được để trống");
-            }
-
-            lyDoHuy = lyDoHuy.Trim();
-
-            if (lyDoHuy.Length > 255)
-            {
-                throw new ArgumentException("Lý do huỷ tối đa 255 ký tự");
-            }
-
-            using UnitOfWork uow = new UnitOfWork();
-
-            DateTime ngayHuy = _phieuNhapVienRepository.Huy(uow, maPhieuNhapVien, lyDoHuy);
+            _giuongRepository.UpdateTrangThai(uow, new Giuong.Dtos.UpdateTrangThaiGiuongDto(maGiuong, "Trống"));
 
             string tacNhan = LoginSession.Current.MaNguoiDung == 0 ? "Hệ thống" : $"{LoginSession.Current.MaNguoiDung}";
             string tenDangNhap = tacNhan == "Hệ thống" ? "Hệ thống" : LoginSession.Current.TenDangNhap;
@@ -133,11 +94,11 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                 DoiTuongBiTacDong = "PhieuNhapVien",
                 Metadata = JsonSerializer.Serialize(new
                 {
-                    MoTa = $"Người dùng {tenDangNhap} đã huỷ phiếu nhập viện mã {maPhieuNhapVien}",
+                    MoTa = $"Người dùng {tenDangNhap} đã huỷ phiếu nhập viện mã {dto.MaPhieuNhapVien}",
                     ChiTiet = new
                     {
-                        MaPhieuNhapVien = maPhieuNhapVien,
-                        LyDoHuy = lyDoHuy
+                        MaPhieuNhapVien = dto.MaPhieuNhapVien,
+                        LyDoHuy = dto.LyDoHuy
                     },
                     ThoiGian = ngayHuy
                 }),

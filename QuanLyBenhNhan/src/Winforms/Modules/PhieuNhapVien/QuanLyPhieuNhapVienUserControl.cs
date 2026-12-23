@@ -73,37 +73,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             }
         }
 
-        private void buttonSuaPhieuNhapVien_Click(object sender, EventArgs e)
-        {
-            if (dataGridViewPhieuNhapVien.CurrentRow?.DataBoundItem is not QuanLyPhieuNhapVienReadModel phieu)
-            {
-                return;
-            }
-
-            if (phieu.DaHuy == true)
-            {
-                MessageBox.Show("Phiếu đã bị huỷ, không thể sửa", "Thông báo");
-                return;
-            }
-
-            var chiTiet = _phieuNhapVienController.GetById(phieu.MaPhieuNhapVien ?? 0)
-                ?.ToChiTietPhieuNhapVienReadModel();
-
-            if (chiTiet is null)
-            {
-                MessageBox.Show("Phiếu không còn tồn tại", "Thông báo");
-                TaiLaiDanhSach();
-                return;
-            }
-
-            using var form = new SuaPhieuNhapVienForm(chiTiet);
-
-            if (form.ShowDialog(this) == DialogResult.OK)
-            {
-                TaiLaiDanhSach();
-            }
-        }
-
         private void buttonXoaPhieuNhapVien_Click(object sender, EventArgs e)
         {
             if (dataGridViewPhieuNhapVien.CurrentRow?.DataBoundItem is not QuanLyPhieuNhapVienReadModel phieu)
@@ -136,7 +105,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
 
             try
             {
-                _phieuNhapVienController.Huy(phieu.MaPhieuNhapVien ?? 0, lyDoHuy);
+                _phieuNhapVienController.Delete(new src.App.Modules.PhieuNhapVien.Dtos.DeletePhieuNhapVienDto(phieu.MaPhieuNhapVien ?? 0, lyDoHuy));
             }
             catch (ArgumentException ex)
             {

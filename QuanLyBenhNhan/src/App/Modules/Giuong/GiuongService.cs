@@ -26,6 +26,12 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
             return _giuongRepository.GetAll(uow, tuKhoa);
         }
 
+        public List<TinhTrangGiuongModel> GetTinhTrang(string? tuKhoa = null, string? tinhTrang = null)
+        {
+            using UnitOfWork uow = new UnitOfWork();
+            return _giuongRepository.GetTinhTrang(uow, tuKhoa, tinhTrang);
+        }
+
         public void Create(CreateGiuongDto dto)
         {
             using UnitOfWork uow = new UnitOfWork();

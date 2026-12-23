@@ -38,7 +38,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             HoTenBacSi = new DataGridViewTextBoxColumn();
             panelButtons = new Panel();
             buttonXoaPhieuNhapVien = new Button();
-            buttonSuaPhieuNhapVien = new Button();
             buttonThemPhieuNhapVien = new Button();
             panelHeader = new Panel();
             panelHeaderLine = new Panel();
@@ -122,7 +121,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             // 
             panelButtons.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             panelButtons.Controls.Add(buttonXoaPhieuNhapVien);
-            panelButtons.Controls.Add(buttonSuaPhieuNhapVien);
             panelButtons.Controls.Add(buttonThemPhieuNhapVien);
             panelButtons.Location = new Point(1041, 92);
             panelButtons.Name = "panelButtons";
@@ -131,23 +129,13 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             // 
             // buttonXoaPhieuNhapVien
             // 
-            buttonXoaPhieuNhapVien.Location = new Point(7, 82);
+            buttonXoaPhieuNhapVien.Location = new Point(7, 47);
             buttonXoaPhieuNhapVien.Name = "buttonXoaPhieuNhapVien";
             buttonXoaPhieuNhapVien.Size = new Size(94, 29);
-            buttonXoaPhieuNhapVien.TabIndex = 3;
+            buttonXoaPhieuNhapVien.TabIndex = 2;
             buttonXoaPhieuNhapVien.Text = "Xoá";
             buttonXoaPhieuNhapVien.UseVisualStyleBackColor = true;
             buttonXoaPhieuNhapVien.Click += buttonXoaPhieuNhapVien_Click;
-            // 
-            // buttonSuaPhieuNhapVien
-            // 
-            buttonSuaPhieuNhapVien.Location = new Point(7, 47);
-            buttonSuaPhieuNhapVien.Name = "buttonSuaPhieuNhapVien";
-            buttonSuaPhieuNhapVien.Size = new Size(94, 29);
-            buttonSuaPhieuNhapVien.TabIndex = 2;
-            buttonSuaPhieuNhapVien.Text = "Sửa";
-            buttonSuaPhieuNhapVien.UseVisualStyleBackColor = true;
-            buttonSuaPhieuNhapVien.Click += buttonSuaPhieuNhapVien_Click;
             // 
             // buttonThemPhieuNhapVien
             // 
@@ -240,7 +228,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
         private DataGridViewTextBoxColumn HoTenBacSi;
         private Panel panelButtons;
         private Button buttonXoaPhieuNhapVien;
-        private Button buttonSuaPhieuNhapVien;
         private Button buttonThemPhieuNhapVien;
         private Panel panelHeader;
         private Panel panelHeaderLine;

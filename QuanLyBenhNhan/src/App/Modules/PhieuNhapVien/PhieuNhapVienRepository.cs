@@ -165,48 +165,7 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             };
         }
 
-        public DateTime Update(UnitOfWork uow, UpdatePhieuNhapVienDto dto)
-        {
-            DateTime now = DateTime.UtcNow;
-
-            using SqlCommand sqlCommand = new SqlCommand(
-                """
-                UPDATE PhieuNhapVien
-                SET MaBenhNhan = @MaBenhNhan,
-                    MaLoaiDoiTuongThanhToan = @MaLoaiDoiTuongThanhToan,
-                    MaGiuong = @MaGiuong,
-                    MaBacSi = @MaBacSi,
-                    LyDoNhapVien = @LyDoNhapVien,
-                    ChanDoanSoBo = @ChanDoanSoBo,
-                    GhiChu = @GhiChu,
-                    NgaySua = @NgaySua
-                WHERE MaPhieuNhapVien = @MaPhieuNhapVien AND DaHuy = 0
-                """,
-                uow.Connection,
-                uow.Transaction
-            );
-
-            sqlCommand.Parameters.Add("@MaPhieuNhapVien", System.Data.SqlDbType.Int).Value = dto.MaPhieuNhapVien;
-            sqlCommand.Parameters.Add("@MaBenhNhan", System.Data.SqlDbType.Int).Value = dto.MaBenhNhan;
-            sqlCommand.Parameters.Add("@MaLoaiDoiTuongThanhToan", System.Data.SqlDbType.Int).Value = dto.MaLoaiDoiTuongThanhToan;
-            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = dto.MaGiuong;
-            sqlCommand.Parameters.Add("@MaBacSi", System.Data.SqlDbType.Int).Value = dto.MaBacSi;
-            sqlCommand.Parameters.Add("@LyDoNhapVien", System.Data.SqlDbType.NVarChar).Value = dto.LyDoNhapVien;
-            sqlCommand.Parameters.Add("@ChanDoanSoBo", System.Data.SqlDbType.NVarChar).Value = dto.ChanDoanSoBo;
-            sqlCommand.Parameters.Add("@GhiChu", System.Data.SqlDbType.NVarChar).Value = string.IsNullOrEmpty(dto.GhiChu)
-                ? DBNull.Value
-                : dto.GhiChu;
-            sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
-
-            if (sqlCommand.ExecuteNonQuery() == 0)
-            {
-                throw new ArgumentException($"Phiếu {dto.MaPhieuNhapVien} không tồn tại hoặc đã bị huỷ");
-            }
-
-            return now;
-        }
-
-        public DateTime Huy(UnitOfWork uow, int maPhieuNhapVien, string lyDoHuy)
+        public (DateTime ngayHuy, int maGiuong) Delete(UnitOfWork uow, int maPhieuNhapVien, string lyDoHuy)
         {
             DateTime now = DateTime.UtcNow;
 
@@ -217,6 +176,7 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                     DaHuyVaoThoiDiem = @DaHuyVaoThoiDiem,
                     LyDoHuy = @LyDoHuy,
                     NgaySua = @NgaySua
+                OUTPUT INSERTED.MaGiuong
                 WHERE MaPhieuNhapVien = @MaPhieuNhapVien AND DaHuy = 0
                 """,
                 uow.Connection,
@@ -228,12 +188,13 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             sqlCommand.Parameters.Add("@LyDoHuy", System.Data.SqlDbType.NVarChar).Value = lyDoHuy;
             sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            if (sqlCommand.ExecuteNonQuery() == 0)
+            object? result = sqlCommand.ExecuteScalar();
+            if (result is null)
             {
                 throw new ArgumentException($"Phiếu {maPhieuNhapVien} không tồn tại hoặc đã bị huỷ");
             }
 
-            return now;
+            return (now, (int)result);
         }
     }
 }

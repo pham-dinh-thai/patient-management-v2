@@ -36,18 +36,11 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             return _phieuNhapVienService.GetById(maPhieuNhapVien);
         }
 
-        public void Update(UpdatePhieuNhapVienDto dto)
+        public void Delete(DeletePhieuNhapVienDto dto)
         {
             GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
 
-            _phieuNhapVienService.Update(dto);
-        }
-
-        public void Huy(int maPhieuNhapVien, string lyDoHuy)
-        {
-            GuardChecker.RequireRoles(Role.QuanTri, Role.NhanVienTiepNhan);
-
-            _phieuNhapVienService.Huy(maPhieuNhapVien, lyDoHuy);
+            _phieuNhapVienService.Delete(dto);
         }
     }
 }

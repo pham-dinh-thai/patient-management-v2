@@ -67,6 +67,89 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
             return list;
         }
 
+        public List<TinhTrangGiuongModel> GetTinhTrang(UnitOfWork uow, string? tuKhoa = null, string? tinhTrang = null)
+        {
+            string dieuKienTimKiem = string.IsNullOrWhiteSpace(tuKhoa)
+                ? ""
+                : "AND (TenKhoa LIKE N'%' + @TuKhoa + N'%' OR TenPhong LIKE N'%' + @TuKhoa + N'%' "
+                  + "OR TenGiuong LIKE N'%' + @TuKhoa + N'%' OR HoTenBenhNhan LIKE N'%' + @TuKhoa + N'%')";
+
+            string dieuKienTrangThai = string.IsNullOrWhiteSpace(tinhTrang)
+                ? ""
+                : "AND TinhTrang = @TinhTrang";
+
+            using SqlCommand sqlCommand = new SqlCommand(
+                $"""
+                SELECT MaGiuong, TenKhoa, TenPhong, TenGiuong, LoaiGiuong, GiaGiuong, TinhTrang,
+                       MaPhieuNhapVien, HoTenBenhNhan, NgayNhapVien
+                FROM (
+                    SELECT G.MaGiuong, K.TenKhoa, P.TenPhong, G.TenGiuong, G.LoaiGiuong, G.GiaGiuong,
+                           CASE WHEN G.TrangThai = N'Bảo trì' THEN N'Bảo trì'
+                                WHEN PN.MaPhieuNhapVien IS NOT NULL THEN N'Đang dùng'
+                                ELSE N'Trống' END AS TinhTrang,
+                           PN.MaPhieuNhapVien, PN.HoTen AS HoTenBenhNhan, PN.NgayNhapVien
+                    FROM Giuong G
+                    INNER JOIN Phong P ON P.MaPhong = G.MaPhong
+                    INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
+                    OUTER APPLY (
+                        SELECT TOP (1) PNM.MaPhieuNhapVien, PNM.NgayNhapVien, BNM.HoTen
+                        FROM PhieuNhapVien PNM
+                        INNER JOIN BenhNhan BNM ON BNM.MaBenhNhan = PNM.MaBenhNhan
+                        WHERE PNM.MaGiuong = G.MaGiuong AND PNM.DaHuy = 0
+                        ORDER BY PNM.NgayNhapVien DESC, PNM.MaPhieuNhapVien DESC
+                    ) PN
+                    WHERE G.DaXoa = 0 AND P.DaXoa = 0 AND K.DaXoa = 0
+                ) GiuongTinhTrang
+                WHERE 1 = 1
+                {dieuKienTimKiem}
+                {dieuKienTrangThai}
+                ORDER BY TenKhoa, TenPhong, TenGiuong
+                """,
+                uow.Connection,
+                uow.Transaction
+            );
+
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
+            {
+                sqlCommand.Parameters.Add("@TuKhoa", System.Data.SqlDbType.NVarChar).Value = $"%{tuKhoa.Trim()}%";
+            }
+
+            if (!string.IsNullOrWhiteSpace(tinhTrang))
+            {
+                sqlCommand.Parameters.Add("@TinhTrang", System.Data.SqlDbType.NVarChar).Value = tinhTrang.Trim();
+            }
+
+            using SqlDataReader reader = sqlCommand.ExecuteReader();
+
+            List<TinhTrangGiuongModel> list = new List<TinhTrangGiuongModel>();
+            while (reader.Read())
+            {
+                list.Add(new TinhTrangGiuongModel
+                {
+                    MaGiuong = reader.GetInt32(reader.GetOrdinal("MaGiuong")),
+                    TenKhoa = reader.GetString(reader.GetOrdinal("TenKhoa")),
+                    TenPhong = reader.GetString(reader.GetOrdinal("TenPhong")),
+                    TenGiuong = reader.GetString(reader.GetOrdinal("TenGiuong")),
+                    LoaiGiuong = reader.IsDBNull(reader.GetOrdinal("LoaiGiuong"))
+                        ? null
+                        : reader.GetString(reader.GetOrdinal("LoaiGiuong")),
+                    GiaGiuong = reader.GetDecimal(reader.GetOrdinal("GiaGiuong")),
+                    TinhTrang = reader.GetString(reader.GetOrdinal("TinhTrang")),
+                    MaPhieuNhapVien = reader.IsDBNull(reader.GetOrdinal("MaPhieuNhapVien"))
+                        ? null
+                        : reader.GetInt32(reader.GetOrdinal("MaPhieuNhapVien")),
+                    HoTenBenhNhan = reader.IsDBNull(reader.GetOrdinal("HoTenBenhNhan"))
+                        ? null
+                        : reader.GetString(reader.GetOrdinal("HoTenBenhNhan")),
+                    NgayNhapVien = reader.IsDBNull(reader.GetOrdinal("NgayNhapVien"))
+                        ? null
+                        : reader.GetDateTime(reader.GetOrdinal("NgayNhapVien"))
+                });
+            }
+
+            return list;
+        }
+
         public (int MaGiuong, DateTime NgayTao) Create(UnitOfWork uow, CreateGiuongDto dto)
         {
             KiemTraSucChua(uow, dto.MaPhong, 0);
@@ -136,6 +219,27 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
             }
 
             return now;
+        }
+
+        public void UpdateTrangThai(UnitOfWork uow, UpdateTrangThaiGiuongDto dto)
+        {
+            using SqlCommand sqlCommand = new SqlCommand(
+                """
+                UPDATE Giuong
+                SET TrangThai = @TrangThai
+                WHERE MaGiuong = @MaGiuong AND DaXoa = 0
+                """,
+                uow.Connection,
+                uow.Transaction
+            );
+
+            sqlCommand.Parameters.Add("@TrangThai", System.Data.SqlDbType.NVarChar).Value = dto.TrangThai;
+            sqlCommand.Parameters.Add("@MaGiuong", System.Data.SqlDbType.Int).Value = dto.MaGiuong;
+
+            if (sqlCommand.ExecuteNonQuery() == 0)
+            {
+                throw new ArgumentException($"Giường {dto.MaGiuong} không tồn tại hoặc đã bị xoá");
+            }
         }
 
         public DateTime Delete(UnitOfWork uow, int maGiuong)
