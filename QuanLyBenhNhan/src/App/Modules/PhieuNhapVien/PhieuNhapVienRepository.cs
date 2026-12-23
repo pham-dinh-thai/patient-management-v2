@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
+using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Common;
 using QuanLyBenhNhan.src.App.Modules.BenhNhan;
 using QuanLyBenhNhan.src.App.Modules.Giuong;
@@ -80,6 +81,8 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
 
         public (int MaPhieuNhapVien, DateTime NgayTao) Create(UnitOfWork uow, CreatePhieuNhapVienDto dto)
         {
+            KiemTraDuLieuLapPhieu(uow, dto);
+
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 INSERT INTO PhieuNhapVien(MaBenhNhan, MaLoaiDoiTuongThanhToan, MaGiuong, MaBacSi, LyDoNhapVien, ChanDoanSoBo, GhiChu)
@@ -167,16 +170,14 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
 
         public (DateTime ngayHuy, int maGiuong) Delete(UnitOfWork uow, int maPhieuNhapVien, string lyDoHuy)
         {
-            DateTime now = DateTime.UtcNow;
-
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 UPDATE PhieuNhapVien
                 SET DaHuy = 1,
-                    DaHuyVaoThoiDiem = @DaHuyVaoThoiDiem,
+                    DaHuyVaoThoiDiem = SYSDATETIME(),
                     LyDoHuy = @LyDoHuy,
-                    NgaySua = @NgaySua
-                OUTPUT INSERTED.MaGiuong
+                    NgaySua = SYSDATETIME()
+                OUTPUT INSERTED.MaGiuong, INSERTED.DaHuyVaoThoiDiem
                 WHERE MaPhieuNhapVien = @MaPhieuNhapVien AND DaHuy = 0
                 """,
                 uow.Connection,
@@ -184,17 +185,115 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             );
 
             sqlCommand.Parameters.Add("@MaPhieuNhapVien", System.Data.SqlDbType.Int).Value = maPhieuNhapVien;
-            sqlCommand.Parameters.Add("@DaHuyVaoThoiDiem", System.Data.SqlDbType.DateTime2).Value = now;
             sqlCommand.Parameters.Add("@LyDoHuy", System.Data.SqlDbType.NVarChar).Value = lyDoHuy;
-            sqlCommand.Parameters.Add("@NgaySua", System.Data.SqlDbType.DateTime2).Value = now;
 
-            object? result = sqlCommand.ExecuteScalar();
-            if (result is null)
+            using SqlDataReader reader = sqlCommand.ExecuteReader();
+
+            if (!reader.Read())
             {
                 throw new ArgumentException($"Phiếu {maPhieuNhapVien} không tồn tại hoặc đã bị huỷ");
             }
 
-            return (now, (int)result);
+            return (reader.GetDateTime(reader.GetOrdinal("DaHuyVaoThoiDiem")),
+                    reader.GetInt32(reader.GetOrdinal("MaGiuong")));
+        }
+
+        private static void KiemTraDuLieuLapPhieu(UnitOfWork uow, CreatePhieuNhapVienDto dto)
+        {
+            if (Dem(uow,
+                """
+                SELECT COUNT(1) FROM BenhNhan
+                WHERE MaBenhNhan = @Ma AND DaXoa = 0
+                """, dto.MaBenhNhan) == 0)
+            {
+                throw new ArgumentException($"Bệnh nhân mã {dto.MaBenhNhan} không tồn tại hoặc đã bị xoá");
+            }
+
+            if (Dem(uow,
+                """
+                SELECT COUNT(1) FROM LoaiDoiTuongThanhToan
+                WHERE MaLoai = @Ma AND DaXoa = 0
+                """, dto.MaLoaiDoiTuongThanhToan) == 0)
+            {
+                throw new ArgumentException("Loại đối tượng thanh toán không tồn tại hoặc đã bị xoá");
+            }
+
+            if (Dem(uow,
+                """
+                SELECT COUNT(1)
+                FROM NguoiDung ND
+                INNER JOIN VaiTro VT ON VT.MaVaiTro = ND.MaVaiTro
+                WHERE ND.MaNguoiDung = @Ma AND ND.MaVaiTro = @MaVaiTroBacSi
+                  AND ND.DaXoa = 0 AND VT.DaXoa = 0
+                """, dto.MaBacSi, (int)Role.BacSi) == 0)
+            {
+                throw new ArgumentException("Bác sĩ phụ trách không hợp lệ (phải là tài khoản có vai trò Bác sĩ còn hoạt động)");
+            }
+
+            string? trangThaiGiuong = LayChuoi(uow,
+                """
+                SELECT G.TrangThai
+                FROM Giuong G
+                INNER JOIN Phong P ON P.MaPhong = G.MaPhong
+                INNER JOIN Khoa K ON K.MaKhoa = P.MaKhoa
+                WHERE G.MaGiuong = @Ma AND G.DaXoa = 0 AND P.DaXoa = 0 AND K.DaXoa = 0
+                """, dto.MaGiuong);
+
+            if (trangThaiGiuong is null)
+            {
+                throw new ArgumentException($"Giường mã {dto.MaGiuong} không tồn tại hoặc thuộc phòng/khoa đã bị xoá");
+            }
+
+            if (trangThaiGiuong == "Bảo trì")
+            {
+                throw new ArgumentException($"Giường mã {dto.MaGiuong} đang bảo trì, không thể lập phiếu nhập viện");
+            }
+
+            object? maPhieuGiuong = LayGiaTri(uow,
+                """
+                SELECT TOP (1) MaPhieuNhapVien FROM PhieuNhapVien
+                WHERE MaGiuong = @Ma AND DaHuy = 0
+                """, dto.MaGiuong);
+
+            if (maPhieuGiuong is not null)
+            {
+                throw new ArgumentException($"Giường mã {dto.MaGiuong} đang được dùng bởi phiếu nhập viện #{maPhieuGiuong}");
+            }
+
+            object? maPhieuBenhNhan = LayGiaTri(uow,
+                """
+                SELECT TOP (1) MaPhieuNhapVien FROM PhieuNhapVien
+                WHERE MaBenhNhan = @Ma AND DaHuy = 0
+                """, dto.MaBenhNhan);
+
+            if (maPhieuBenhNhan is not null)
+            {
+                throw new ArgumentException($"Bệnh nhân mã {dto.MaBenhNhan} đã có phiếu nhập viện #{maPhieuBenhNhan} còn hiệu lực, vui lòng huỷ phiếu cũ trước khi lập phiếu mới");
+            }
+        }
+
+        private static int Dem(UnitOfWork uow, string sql, int ma, int? maThem = null)
+        {
+            return Convert.ToInt32(LayGiaTri(uow, sql, ma, maThem));
+        }
+
+        private static string? LayChuoi(UnitOfWork uow, string sql, int ma)
+        {
+            object? giaTri = LayGiaTri(uow, sql, ma);
+            return giaTri is null ? null : Convert.ToString(giaTri);
+        }
+
+        private static object? LayGiaTri(UnitOfWork uow, string sql, int ma, int? maThem = null)
+        {
+            using SqlCommand sqlCommand = new SqlCommand(sql, uow.Connection, uow.Transaction);
+            sqlCommand.Parameters.Add("@Ma", System.Data.SqlDbType.Int).Value = ma;
+
+            if (maThem.HasValue)
+            {
+                sqlCommand.Parameters.Add("@MaVaiTroBacSi", System.Data.SqlDbType.Int).Value = maThem.Value;
+            }
+
+            return sqlCommand.ExecuteScalar();
         }
     }
 }

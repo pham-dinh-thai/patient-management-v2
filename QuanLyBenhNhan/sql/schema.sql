@@ -1,4 +1,7 @@
 USE QUANLYBENHNHAN;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
 
 CREATE TABLE NhatKyHoatDong (
 	MaNhatKy INT IDENTITY(1,1) PRIMARY KEY,
@@ -134,3 +137,12 @@ CREATE TABLE PhieuNhapVien (
     NgayTao DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     NgaySua DATETIME2 NULL 
 );
+GO
+
+-- Moi benh nhan / moi giuong chi co 1 phieu nhap vien con hieu luc (DaHuy = 0)
+CREATE UNIQUE INDEX UQ_PhieuNhapVien_BenhNhanHieuLuc
+    ON PhieuNhapVien(MaBenhNhan) WHERE DaHuy = 0;
+GO
+CREATE UNIQUE INDEX UQ_PhieuNhapVien_GiuongHieuLuc
+    ON PhieuNhapVien(MaGiuong) WHERE DaHuy = 0;
+GO

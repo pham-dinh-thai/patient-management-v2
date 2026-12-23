@@ -226,8 +226,13 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 UPDATE Giuong
-                SET TrangThai = @TrangThai
+                SET TrangThai = @TrangThai,
+                    NgaySua = SYSDATETIME()
                 WHERE MaGiuong = @MaGiuong AND DaXoa = 0
+                  AND TrangThai <> N'Bảo trì'
+                  AND (@TrangThai <> N'Trống'
+                       OR NOT EXISTS (SELECT 1 FROM PhieuNhapVien P
+                                      WHERE P.MaGiuong = @MaGiuong AND P.DaHuy = 0))
                 """,
                 uow.Connection,
                 uow.Transaction
@@ -238,7 +243,7 @@ namespace QuanLyBenhNhan.src.App.Modules.Giuong
 
             if (sqlCommand.ExecuteNonQuery() == 0)
             {
-                throw new ArgumentException($"Giường {dto.MaGiuong} không tồn tại hoặc đã bị xoá");
+                throw new ArgumentException($"Không thể cập nhật trạng thái giường {dto.MaGiuong} (giường đang bảo trì, vẫn còn phiếu nhập viện còn hiệu lực hoặc không tồn tại)");
             }
         }
 

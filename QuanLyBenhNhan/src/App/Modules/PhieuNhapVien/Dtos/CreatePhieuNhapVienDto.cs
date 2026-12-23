@@ -25,6 +25,14 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien.Dtos
             string ghiChu
         )
         {
+            if (maBenhNhan <= 0 || maLoaiDoiTuongThanhToan <= 0 || maGiuong <= 0 || maBacSi <= 0)
+            {
+                throw new ArgumentException("Vui lòng chọn đủ bệnh nhân, đối tượng thanh toán, giường và bác sĩ");
+            }
+
+            lyDoNhapVien = lyDoNhapVien?.Trim() ?? string.Empty;
+            chanDoanSoBo = chanDoanSoBo?.Trim() ?? string.Empty;
+
             StringValidator.NotNullOrEmpty(lyDoNhapVien);
             StringValidator.NotNullOrEmpty(chanDoanSoBo);
             StringValidator.MaxLength(lyDoNhapVien, 255);

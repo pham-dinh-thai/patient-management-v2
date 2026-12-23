@@ -5,6 +5,8 @@
 
 USE QuanLyBenhNhan;
 GO
+SET QUOTED_IDENTIFIER ON;
+GO
 
 -- 1. Vai tro Bac si = 3 (khop Role.BacSi trong App/Common/Role.cs)
 IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 3 OR TenVaiTro = N'Bác sĩ')
@@ -78,11 +80,11 @@ BEGIN
 END;
 GO
 
--- 6. Giuong mau: G101-1 da dung cho phieu mau, cac giuong con lai de trong
+-- 6. Giuong mau: G101-1 / G201-1 se duoc dong bo theo phieu o buoc 11
 IF NOT EXISTS (SELECT 1 FROM Giuong WHERE TenGiuong = N'G101-1')
 BEGIN
     INSERT INTO Giuong (MaPhong, TenGiuong, LoaiGiuong, GiaGiuong, TrangThai)
-    VALUES ((SELECT MaPhong FROM Phong WHERE TenPhong = N'P101'), N'G101-1', N'Giường tiêu chuẩn', 200000, N'Đang dùng');
+    VALUES ((SELECT MaPhong FROM Phong WHERE TenPhong = N'P101'), N'G101-1', N'Giường tiêu chuẩn', 200000, N'Trống');
 END;
 IF NOT EXISTS (SELECT 1 FROM Giuong WHERE TenGiuong = N'G101-2')
 BEGIN
@@ -169,4 +171,18 @@ BEGIN
            (SELECT MaNguoiDung FROM NguoiDung WHERE TenDangNhap = 'bs.nguyenvan'),
            SYSDATETIME(), N'Đau bụng', N'Viêm dạ dày', N'Đã khám và cấp thuốc';
 END;
+GO
+
+-- 11. Dong bo TrangThai giuong voi phieu nhap vien con hieu luc (khong de Bao tri)
+UPDATE G
+SET G.TrangThai = CASE WHEN PN.MaPhieuNhapVien IS NOT NULL THEN N'Đang dùng' ELSE N'Trống' END,
+    G.NgaySua = CASE WHEN G.TrangThai <> CASE WHEN PN.MaPhieuNhapVien IS NOT NULL THEN N'Đang dùng' ELSE N'Trống' END
+                     THEN SYSDATETIME() ELSE G.NgaySua END
+FROM Giuong G
+OUTER APPLY (
+    SELECT TOP (1) P.MaPhieuNhapVien
+    FROM PhieuNhapVien P
+    WHERE P.MaGiuong = G.MaGiuong AND P.DaHuy = 0
+) PN
+WHERE G.TrangThai <> N'Bảo trì';
 GO

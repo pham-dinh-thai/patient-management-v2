@@ -14,7 +14,7 @@ namespace QuanLyBenhNhan.src.App.Modules.XacThucNguoiDung
                 SELECT MaNguoiDung, HoTenNguoiDung, TenDangNhap, MatKhau, Email,
                        DaXoa, DoiMatKhauLanDauSauKhiDangNhap, MaVaiTro
                 FROM NguoiDung
-                WHERE TenDangNhap = @TenDangNhap
+                WHERE TenDangNhap = @TenDangNhap AND DaXoa = 0
                 """,
                 uow.Connection,
                 uow.Transaction
