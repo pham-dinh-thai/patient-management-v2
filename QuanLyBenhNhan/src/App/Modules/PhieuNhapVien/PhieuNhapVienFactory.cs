@@ -1,5 +1,7 @@
+using QuanLyBenhNhan.src.App.Modules.DotDieuTri;
 using QuanLyBenhNhan.src.App.Modules.Giuong;
 using QuanLyBenhNhan.src.App.Modules.NhatKyHoatDong;
+using QuanLyBenhNhan.src.App.Modules.PhanGiuong;
 
 namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
 {
@@ -13,9 +15,11 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
         public static PhieuNhapVienService CreateService()
         {
             return new PhieuNhapVienService(
-                CreateRepository(), 
-                NhatKyHoatDongFactory.CreateRepository(), 
-                GiuongFactory.CreateRepository()
+                CreateRepository(),
+                NhatKyHoatDongFactory.CreateRepository(),
+                GiuongFactory.CreateRepository(),
+                DotDieuTriFactory.CreateRepository(),
+                PhanGiuongFactory.CreateRepository()
             );
         }
 

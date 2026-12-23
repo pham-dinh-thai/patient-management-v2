@@ -186,3 +186,19 @@ OUTER APPLY (
 ) PN
 WHERE G.TrangThai <> N'Bảo trì';
 GO
+
+-- 12. Dong bo DotDieuTri + PhanGiuong tu PhieuNhapVien (chay lai duoc)
+INSERT INTO DotDieuTri (MaBenhNhan, MaPhieuNhap, NgayVao, TrangThai)
+SELECT PN.MaBenhNhan, PN.MaPhieuNhapVien, PN.NgayNhapVien,
+       CASE WHEN PN.DaHuy = 1 THEN N'Đã đóng' ELSE N'Đang điều trị' END
+FROM PhieuNhapVien PN
+WHERE NOT EXISTS (SELECT 1 FROM DotDieuTri D WHERE D.MaPhieuNhap = PN.MaPhieuNhapVien);
+GO
+
+INSERT INTO PhanGiuong (MaDotDieuTri, MaGiuong, NgayBatDau, NgayKetThuc)
+SELECT D.MaDotDieuTri, PN.MaGiuong, PN.NgayNhapVien,
+       CASE WHEN PN.DaHuy = 1 THEN PN.DaHuyVaoThoiDiem ELSE NULL END
+FROM DotDieuTri D
+INNER JOIN PhieuNhapVien PN ON PN.MaPhieuNhapVien = D.MaPhieuNhap
+WHERE NOT EXISTS (SELECT 1 FROM PhanGiuong PG WHERE PG.MaDotDieuTri = D.MaDotDieuTri);
+GO

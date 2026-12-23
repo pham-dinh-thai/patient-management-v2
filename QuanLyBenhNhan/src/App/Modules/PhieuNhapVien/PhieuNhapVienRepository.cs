@@ -168,8 +168,19 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             };
         }
 
-        public (DateTime ngayHuy, int maGiuong) Delete(UnitOfWork uow, int maPhieuNhapVien, string lyDoHuy)
+        public (DateTime ngayHuy, int maGiuong, int maDotDieuTri) Delete(UnitOfWork uow, int maPhieuNhapVien, string lyDoHuy)
         {
+            object? maDot = LayGiaTri(uow,
+                """
+                SELECT TOP (1) MaDotDieuTri FROM DotDieuTri
+                WHERE MaPhieuNhap = @Ma AND DaXoa = 0
+                """, maPhieuNhapVien);
+
+            if (maDot is not null)
+            {
+                KiemTraChuaPhatSinhChungTu(uow, Convert.ToInt32(maDot));
+            }
+
             using SqlCommand sqlCommand = new SqlCommand(
                 """
                 UPDATE PhieuNhapVien
@@ -195,7 +206,51 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
             }
 
             return (reader.GetDateTime(reader.GetOrdinal("DaHuyVaoThoiDiem")),
-                    reader.GetInt32(reader.GetOrdinal("MaGiuong")));
+                    reader.GetInt32(reader.GetOrdinal("MaGiuong")),
+                    maDot is null ? 0 : Convert.ToInt32(maDot));
+        }
+
+        private static void KiemTraChuaPhatSinhChungTu(UnitOfWork uow, int maDotDieuTri)
+        {
+            object? maPhieuXuat = LayGiaTri(uow,
+                """
+                SELECT TOP (1) MaPhieuXuatVien FROM PhieuXuatVien
+                WHERE MaDotDieuTri = @Ma AND DaHuy = 0
+                """, maDotDieuTri);
+            if (maPhieuXuat is not null)
+            {
+                throw new ArgumentException($"Không thể huỷ phiếu nhập viện vì đợt điều trị đã có phiếu xuất viện #{maPhieuXuat} còn hiệu lực");
+            }
+
+            object? maPhieuThu = LayGiaTri(uow,
+                """
+                SELECT TOP (1) MaPhieuThu FROM PhieuThuTamUng
+                WHERE MaDotDieuTri = @Ma AND DaHuy = 0
+                """, maDotDieuTri);
+            if (maPhieuThu is not null)
+            {
+                throw new ArgumentException($"Không thể huỷ phiếu nhập viện vì đã phát sinh phiếu thu tạm ứng #{maPhieuThu}");
+            }
+
+            object? maBangKe = LayGiaTri(uow,
+                """
+                SELECT TOP (1) MaBangKe FROM BangKeChiPhi
+                WHERE MaDotDieuTri = @Ma AND DaHuy = 0
+                """, maDotDieuTri);
+            if (maBangKe is not null)
+            {
+                throw new ArgumentException($"Không thể huỷ phiếu nhập viện vì đã lập bảng kê chi phí #{maBangKe}");
+            }
+
+            object? maHoaDon = LayGiaTri(uow,
+                """
+                SELECT TOP (1) MaHoaDon FROM HoaDonVienPhi
+                WHERE MaDotDieuTri = @Ma AND DaHuy = 0
+                """, maDotDieuTri);
+            if (maHoaDon is not null)
+            {
+                throw new ArgumentException($"Không thể huỷ phiếu nhập viện vì đã lập hoá đơn viện phí #{maHoaDon}");
+            }
         }
 
         private static void KiemTraDuLieuLapPhieu(UnitOfWork uow, CreatePhieuNhapVienDto dto)
