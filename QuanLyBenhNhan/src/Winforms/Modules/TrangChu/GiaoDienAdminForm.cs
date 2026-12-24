@@ -13,6 +13,8 @@ using QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien;
 using QuanLyBenhNhan.Winforms.Modules.BangKeChiPhi;
 using QuanLyBenhNhan.Winforms.Modules.BaoCaoThongKe;
 using QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi;
+using QuanLyBenhNhan.Winforms.Modules.PhanGiuong;
+using QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien;
 using System;
 using System.Linq;
 using System.Windows.Forms;
@@ -46,6 +48,8 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonQuanLyLoaiDoiTuongThanhToan.Visible = coQuyen;
             buttonQuanLyBenhNhan.Visible = coQuyen;
             buttonQuanLyPhieuNhapVien.Visible = coQuyen;
+            buttonQuanLyPhanGiuong.Visible = coQuyen;
+            buttonQuanLyPhieuXuatVien.Visible = coQuyen;
             buttonQuanLyBangKe.Visible = coQuyen;
             buttonQuanLyHoaDon.Visible = coQuyen;
             buttonBaoCaoThongKe.Visible = coQuyen;
@@ -111,6 +115,16 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private void buttonQuanLyPhieuNhapVien_Click(object sender, EventArgs e)
         {
             MoTrang(new QuanLyPhieuNhapVienUserControl());
+        }
+
+        private void buttonQuanLyPhanGiuong_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyPhanGiuongUserControl());
+        }
+
+        private void buttonQuanLyPhieuXuatVien_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyPhieuXuatVienUserControl());
         }
 
         private void buttonQuanLyBangKe_Click(object sender, EventArgs e)

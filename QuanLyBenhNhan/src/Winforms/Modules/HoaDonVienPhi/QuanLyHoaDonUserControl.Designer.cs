@@ -49,7 +49,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             SoTienDaThanhToan = new DataGridViewTextBoxColumn();
             DaThanhToan = new DataGridViewTextBoxColumn();
             DaHuy = new DataGridViewTextBoxColumn();
-            labelChiTiet = new Label();
             dataGridViewChiTiet = new DataGridView();
             TenKhoanMuc = new DataGridViewTextBoxColumn();
             DonViTinh = new DataGridViewTextBoxColumn();
@@ -58,6 +57,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             ThanhTien = new DataGridViewTextBoxColumn();
             TrongPhamViBHYTHienThi = new DataGridViewTextBoxColumn();
             GiaTranBHYT = new DataGridViewTextBoxColumn();
+            labelChiTiet = new Label();
             panelHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainerChinh).BeginInit();
             splitContainerChinh.Panel1.SuspendLayout();
@@ -106,7 +106,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             labelTieuDe.ForeColor = Color.FromArgb(19, 78, 74);
             labelTieuDe.Location = new Point(16, 12);
             labelTieuDe.Name = "labelTieuDe";
-            labelTieuDe.Size = new Size(260, 32);
+            labelTieuDe.Size = new Size(301, 32);
             labelTieuDe.TabIndex = 0;
             labelTieuDe.Text = "Quản lý hóa đơn viện phí";
             // 
@@ -115,7 +115,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             labelTuNgay.AutoSize = true;
             labelTuNgay.Location = new Point(16, 54);
             labelTuNgay.Name = "labelTuNgay";
-            labelTuNgay.Size = new Size(66, 20);
+            labelTuNgay.Size = new Size(62, 20);
             labelTuNgay.TabIndex = 1;
             labelTuNgay.Text = "Từ ngày";
             // 
@@ -132,7 +132,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             labelDenNgay.AutoSize = true;
             labelDenNgay.Location = new Point(232, 54);
             labelDenNgay.Name = "labelDenNgay";
-            labelDenNgay.Size = new Size(74, 20);
+            labelDenNgay.Size = new Size(72, 20);
             labelDenNgay.TabIndex = 3;
             labelDenNgay.Text = "Đến ngày";
             // 
@@ -149,7 +149,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             labelTrangThai.AutoSize = true;
             labelTrangThai.Location = new Point(458, 54);
             labelTrangThai.Name = "labelTrangThai";
-            labelTrangThai.Size = new Size(76, 20);
+            labelTrangThai.Size = new Size(75, 20);
             labelTrangThai.TabIndex = 5;
             labelTrangThai.Text = "Trạng thái";
             // 
@@ -249,11 +249,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             dataGridViewHoaDon.AllowUserToDeleteRows = false;
             dataGridViewHoaDon.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridViewHoaDon.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewHoaDon.Columns.AddRange(new DataGridViewColumn[]
-            {
-                MaHoaDon, MaDotDieuTri, MaBangKe, HoTenBenhNhan, SoCCCD, NgayTao, TrangThaiHienThi,
-                TongChiPhi, TienBHYTTra, BenhNhanTra, DaTamUng, ConNo, SoTienDaThanhToan, DaThanhToan, DaHuy
-            });
+            dataGridViewHoaDon.Columns.AddRange(new DataGridViewColumn[] { MaHoaDon, MaDotDieuTri, MaBangKe, HoTenBenhNhan, SoCCCD, NgayTao, TrangThaiHienThi, TongChiPhi, TienBHYTTra, BenhNhanTra, DaTamUng, ConNo, SoTienDaThanhToan, DaThanhToan, DaHuy });
             dataGridViewHoaDon.Dock = DockStyle.Fill;
             dataGridViewHoaDon.Location = new Point(0, 0);
             dataGridViewHoaDon.MultiSelect = false;
@@ -265,55 +261,179 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             dataGridViewHoaDon.TabIndex = 0;
             dataGridViewHoaDon.SelectionChanged += dataGridViewHoaDon_SelectionChanged;
             // 
-            // columns
+            // MaHoaDon
             // 
             MaHoaDon.HeaderText = "Mã HĐ";
+            MaHoaDon.MinimumWidth = 6;
             MaHoaDon.Name = "MaHoaDon";
             MaHoaDon.ReadOnly = true;
+            // 
+            // MaDotDieuTri
+            // 
             MaDotDieuTri.HeaderText = "Đợt điều trị";
+            MaDotDieuTri.MinimumWidth = 6;
             MaDotDieuTri.Name = "MaDotDieuTri";
             MaDotDieuTri.ReadOnly = true;
+            // 
+            // MaBangKe
+            // 
             MaBangKe.HeaderText = "Bảng kê";
+            MaBangKe.MinimumWidth = 6;
             MaBangKe.Name = "MaBangKe";
             MaBangKe.ReadOnly = true;
+            // 
+            // HoTenBenhNhan
+            // 
             HoTenBenhNhan.HeaderText = "Bệnh nhân";
+            HoTenBenhNhan.MinimumWidth = 6;
             HoTenBenhNhan.Name = "HoTenBenhNhan";
             HoTenBenhNhan.ReadOnly = true;
+            // 
+            // SoCCCD
+            // 
             SoCCCD.HeaderText = "CCCD";
+            SoCCCD.MinimumWidth = 6;
             SoCCCD.Name = "SoCCCD";
             SoCCCD.ReadOnly = true;
+            // 
+            // NgayTao
+            // 
             NgayTao.HeaderText = "Ngày lập";
+            NgayTao.MinimumWidth = 6;
             NgayTao.Name = "NgayTao";
             NgayTao.ReadOnly = true;
+            // 
+            // TrangThaiHienThi
+            // 
             TrangThaiHienThi.HeaderText = "Trạng thái";
+            TrangThaiHienThi.MinimumWidth = 6;
             TrangThaiHienThi.Name = "TrangThaiHienThi";
             TrangThaiHienThi.ReadOnly = true;
+            // 
+            // TongChiPhi
+            // 
             TongChiPhi.HeaderText = "Tổng chi phí";
+            TongChiPhi.MinimumWidth = 6;
             TongChiPhi.Name = "TongChiPhi";
             TongChiPhi.ReadOnly = true;
+            // 
+            // TienBHYTTra
+            // 
             TienBHYTTra.HeaderText = "BHYT trả";
+            TienBHYTTra.MinimumWidth = 6;
             TienBHYTTra.Name = "TienBHYTTra";
             TienBHYTTra.ReadOnly = true;
+            // 
+            // BenhNhanTra
+            // 
             BenhNhanTra.HeaderText = "BN phải trả";
+            BenhNhanTra.MinimumWidth = 6;
             BenhNhanTra.Name = "BenhNhanTra";
             BenhNhanTra.ReadOnly = true;
+            // 
+            // DaTamUng
+            // 
             DaTamUng.HeaderText = "Đã tạm ứng";
+            DaTamUng.MinimumWidth = 6;
             DaTamUng.Name = "DaTamUng";
             DaTamUng.ReadOnly = true;
+            // 
+            // ConNo
+            // 
             ConNo.HeaderText = "Còn nợ";
+            ConNo.MinimumWidth = 6;
             ConNo.Name = "ConNo";
             ConNo.ReadOnly = true;
+            // 
+            // SoTienDaThanhToan
+            // 
             SoTienDaThanhToan.HeaderText = "Đã thanh toán";
+            SoTienDaThanhToan.MinimumWidth = 6;
             SoTienDaThanhToan.Name = "SoTienDaThanhToan";
             SoTienDaThanhToan.ReadOnly = true;
+            // 
+            // DaThanhToan
+            // 
             DaThanhToan.HeaderText = "DaThanhToan";
+            DaThanhToan.MinimumWidth = 6;
             DaThanhToan.Name = "DaThanhToan";
             DaThanhToan.ReadOnly = true;
             DaThanhToan.Visible = false;
+            // 
+            // DaHuy
+            // 
             DaHuy.HeaderText = "DaHuy";
+            DaHuy.MinimumWidth = 6;
             DaHuy.Name = "DaHuy";
             DaHuy.ReadOnly = true;
             DaHuy.Visible = false;
+            // 
+            // dataGridViewChiTiet
+            // 
+            dataGridViewChiTiet.AllowUserToAddRows = false;
+            dataGridViewChiTiet.AllowUserToDeleteRows = false;
+            dataGridViewChiTiet.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridViewChiTiet.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewChiTiet.Columns.AddRange(new DataGridViewColumn[] { TenKhoanMuc, DonViTinh, SoLuong, DonGia, ThanhTien, TrongPhamViBHYTHienThi, GiaTranBHYT });
+            dataGridViewChiTiet.Dock = DockStyle.Fill;
+            dataGridViewChiTiet.Location = new Point(0, 30);
+            dataGridViewChiTiet.MultiSelect = false;
+            dataGridViewChiTiet.Name = "dataGridViewChiTiet";
+            dataGridViewChiTiet.ReadOnly = true;
+            dataGridViewChiTiet.RowHeadersWidth = 51;
+            dataGridViewChiTiet.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridViewChiTiet.Size = new Size(1157, 238);
+            dataGridViewChiTiet.TabIndex = 0;
+            dataGridViewChiTiet.CellContentClick += dataGridViewChiTiet_CellContentClick;
+            // 
+            // TenKhoanMuc
+            // 
+            TenKhoanMuc.HeaderText = "Khoản mục";
+            TenKhoanMuc.MinimumWidth = 6;
+            TenKhoanMuc.Name = "TenKhoanMuc";
+            TenKhoanMuc.ReadOnly = true;
+            // 
+            // DonViTinh
+            // 
+            DonViTinh.HeaderText = "Đơn vị tính";
+            DonViTinh.MinimumWidth = 6;
+            DonViTinh.Name = "DonViTinh";
+            DonViTinh.ReadOnly = true;
+            // 
+            // SoLuong
+            // 
+            SoLuong.HeaderText = "Số lượng";
+            SoLuong.MinimumWidth = 6;
+            SoLuong.Name = "SoLuong";
+            SoLuong.ReadOnly = true;
+            // 
+            // DonGia
+            // 
+            DonGia.HeaderText = "Đơn giá (đ)";
+            DonGia.MinimumWidth = 6;
+            DonGia.Name = "DonGia";
+            DonGia.ReadOnly = true;
+            // 
+            // ThanhTien
+            // 
+            ThanhTien.HeaderText = "Thành tiền (đ)";
+            ThanhTien.MinimumWidth = 6;
+            ThanhTien.Name = "ThanhTien";
+            ThanhTien.ReadOnly = true;
+            // 
+            // TrongPhamViBHYTHienThi
+            // 
+            TrongPhamViBHYTHienThi.HeaderText = "Trong phạm vi BHYT";
+            TrongPhamViBHYTHienThi.MinimumWidth = 6;
+            TrongPhamViBHYTHienThi.Name = "TrongPhamViBHYTHienThi";
+            TrongPhamViBHYTHienThi.ReadOnly = true;
+            // 
+            // GiaTranBHYT
+            // 
+            GiaTranBHYT.HeaderText = "Giá trần BHYT (đ)";
+            GiaTranBHYT.MinimumWidth = 6;
+            GiaTranBHYT.Name = "GiaTranBHYT";
+            GiaTranBHYT.ReadOnly = true;
             // 
             // labelChiTiet
             // 
@@ -327,50 +447,6 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             labelChiTiet.Size = new Size(1157, 30);
             labelChiTiet.TabIndex = 1;
             labelChiTiet.Text = "Chi tiết hóa đơn";
-            // 
-            // dataGridViewChiTiet
-            // 
-            dataGridViewChiTiet.AllowUserToAddRows = false;
-            dataGridViewChiTiet.AllowUserToDeleteRows = false;
-            dataGridViewChiTiet.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dataGridViewChiTiet.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewChiTiet.Columns.AddRange(new DataGridViewColumn[]
-            {
-                TenKhoanMuc, DonViTinh, SoLuong, DonGia, ThanhTien, TrongPhamViBHYTHienThi, GiaTranBHYT
-            });
-            dataGridViewChiTiet.Dock = DockStyle.Fill;
-            dataGridViewChiTiet.Location = new Point(0, 30);
-            dataGridViewChiTiet.MultiSelect = false;
-            dataGridViewChiTiet.Name = "dataGridViewChiTiet";
-            dataGridViewChiTiet.ReadOnly = true;
-            dataGridViewChiTiet.RowHeadersWidth = 51;
-            dataGridViewChiTiet.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridViewChiTiet.Size = new Size(1157, 238);
-            dataGridViewChiTiet.TabIndex = 0;
-            // 
-            // detail columns
-            // 
-            TenKhoanMuc.HeaderText = "Khoản mục";
-            TenKhoanMuc.Name = "TenKhoanMuc";
-            TenKhoanMuc.ReadOnly = true;
-            DonViTinh.HeaderText = "Đơn vị tính";
-            DonViTinh.Name = "DonViTinh";
-            DonViTinh.ReadOnly = true;
-            SoLuong.HeaderText = "Số lượng";
-            SoLuong.Name = "SoLuong";
-            SoLuong.ReadOnly = true;
-            DonGia.HeaderText = "Đơn giá (đ)";
-            DonGia.Name = "DonGia";
-            DonGia.ReadOnly = true;
-            ThanhTien.HeaderText = "Thành tiền (đ)";
-            ThanhTien.Name = "ThanhTien";
-            ThanhTien.ReadOnly = true;
-            TrongPhamViBHYTHienThi.HeaderText = "Trong phạm vi BHYT";
-            TrongPhamViBHYTHienThi.Name = "TrongPhamViBHYTHienThi";
-            TrongPhamViBHYTHienThi.ReadOnly = true;
-            GiaTranBHYT.HeaderText = "Giá trần BHYT (đ)";
-            GiaTranBHYT.Name = "GiaTranBHYT";
-            GiaTranBHYT.ReadOnly = true;
             // 
             // QuanLyHoaDonUserControl
             // 

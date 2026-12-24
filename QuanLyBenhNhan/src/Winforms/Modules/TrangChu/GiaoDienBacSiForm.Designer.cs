@@ -188,7 +188,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonPhieuXuatVien.FlatStyle = FlatStyle.Flat;
             buttonPhieuXuatVien.Font = new Font("Segoe UI", 10F);
             buttonPhieuXuatVien.ForeColor = Color.White;
-            buttonPhieuXuatVien.Location = new Point(0, 98);
+            buttonPhieuXuatVien.Location = new Point(0, 101);
             buttonPhieuXuatVien.Name = "buttonPhieuXuatVien";
             buttonPhieuXuatVien.Padding = new Padding(16, 0, 0, 0);
             buttonPhieuXuatVien.Size = new Size(200, 42);

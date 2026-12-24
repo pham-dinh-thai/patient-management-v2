@@ -316,5 +316,10 @@ namespace QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi
             });
             form.ShowDialog(this);
         }
+
+        private void dataGridViewChiTiet_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }
