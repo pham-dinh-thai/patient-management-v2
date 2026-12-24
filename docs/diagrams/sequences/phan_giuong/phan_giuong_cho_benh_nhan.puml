@@ -1,0 +1,49 @@
+@startuml phan_giuong_cho_benh_nhan
+
+actor "Nhân viên tiếp nhận" as actor
+boundary "View Phân giường" as view
+control "Control PhanGiuong" as control
+entity "PhanGiuong" as entity
+entity "Giuong" as giuong
+database "CSDL" as db
+
+actor -> view : Chọn chức năng "Phân giường cho bệnh nhân"
+view -> actor : Hiển thị danh sách đợt điều trị đang điều trị
+actor -> view : Chọn đợt điều trị (DotDieuTri)
+view -> control : Yêu cầu danh sách khoa/phòng/giường trống
+control -> giuong : Lấy giường có TrangThai = N'Trống'
+giuong -> db : Truy vấn Khoa, Phong, Giuong
+db -> giuong : Kết quả danh sách giường
+giuong -> control : Danh sách giường trống
+control -> view : Trả về danh sách giường trống
+view -> actor : Hiển thị giường trống theo khoa/phòng
+
+actor -> view : Chọn giường, nhập NgayBatDau và GhiChu
+view -> control : Gửi yêu cầu phân giường
+control -> control : Kiểm tra trạng thái đợt điều trị và dữ liệu bắt buộc
+control -> giuong : Kiểm tra giường còn trống (không bảo trì)
+giuong -> db : Truy vấn Giuong.TrangThai và PhanGiuong đang mở
+db -> giuong : Kết quả kiểm tra
+giuong -> control : Giường hợp lệ / không hợp lệ
+
+alt Đợt đang điều trị và giường trống
+    opt Đã có đoạn phân giường cũ
+        control -> entity : Kết thúc đoạn cũ (NgayKetThuc)
+        entity -> db : Cập nhật PhanGiuong
+        control -> giuong : Giải phóng giường cũ (TrangThai = N'Trống')
+        giuong -> db : Cập nhật Giuong
+    end
+    control -> entity : Tạo PhanGiuong(MaDotDieuTri, MaGiuong, NgayBatDau, GhiChu)
+    entity -> db : Lưu PhanGiuong
+    db -> entity : Trả về MaPhanGiuong
+    control -> giuong : Cập nhật Giuong.TrangThai = N'Đang dùng'
+    giuong -> db : Cập nhật Giuong
+    control -> control : Ghi NhatKyHoatDong
+    control -> view : Trả về kết quả thành công
+    view -> actor : Thông báo phân giường thành công
+else Giường đang dùng/bảo trì hoặc đợt đã kết thúc
+    control -> view : Trả về thông báo lỗi
+    view -> actor : Thông báo lỗi và yêu cầu chọn lại
+end
+
+@enduml

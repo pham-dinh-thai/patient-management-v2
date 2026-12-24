@@ -1,0 +1,43 @@
+@startuml phan_giuong_cho_benh_nhan
+skinparam shadowing false
+skinparam defaultFontSize 12
+
+|Nhân viên tiếp nhận|
+start
+:Chọn chức năng "Phân giường cho bệnh nhân";
+:Chọn đợt điều trị cần phân/chuyển giường;
+|Hệ thống|
+:Kiểm tra DotDieuTri.TrangThai
+= N'Đang điều trị';
+if (Đợt còn đang điều trị?) then (Có)
+  :Hiển thị khoa/phòng và danh sách
+giường có TrangThai = N'Trống';
+  |Nhân viên tiếp nhận|
+  :Chọn phòng, giường;
+  :Nhập NgayBatDau và GhiChu;
+  :Nhấn "Lưu";
+  |Hệ thống|
+  :Kiểm tra giường trống,
+sức chứa phòng và trường bắt buộc;
+  if (Giường hợp lệ?) then (Có)
+    if (Đã có đoạn phân giường cũ?) then (Có)
+      :Cập nhật NgayKetThuc cho đoạn cũ;
+      :Đặt Giuong cũ = N'Trống';
+    endif
+    :Tạo bản ghi PhanGiuong mới
+(MaDotDieuTri, MaGiuong, NgayBatDau, GhiChu);
+    :Cập nhật Giuong.TrangThai = N'Đang dùng';
+    :Ghi NhatKyHoatDong;
+    :Thông báo phân giường thành công;
+    stop
+  else (Không)
+    :Thông báo giường đang dùng
+hoặc đang bảo trì, yêu cầu chọn lại;
+    stop
+  endif
+else (Không)
+  :Thông báo đợt điều trị đã kết thúc
+hoặc đã đóng, không thể phân giường;
+  stop
+endif
+@enduml
