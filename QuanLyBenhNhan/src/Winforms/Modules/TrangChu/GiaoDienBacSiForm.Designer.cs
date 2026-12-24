@@ -38,6 +38,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             panelSidebar = new Panel();
             labelTenVaiTro = new Label();
             sidebarLine = new Panel();
+            labelNhomNghiepVu = new Label();
             buttonPhieuXuatVien = new Button();
             panelNoiDung = new Panel();
             panelHeader.SuspendLayout();
@@ -139,6 +140,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             panelSidebar.BackColor = Color.FromArgb(19, 78, 74);
             panelSidebar.Controls.Add(labelTenVaiTro);
             panelSidebar.Controls.Add(sidebarLine);
+            panelSidebar.Controls.Add(labelNhomNghiepVu);
             panelSidebar.Controls.Add(buttonPhieuXuatVien);
             panelSidebar.Dock = DockStyle.Left;
             panelSidebar.Location = new Point(0, 88);
@@ -165,6 +167,17 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             sidebarLine.Size = new Size(168, 1);
             sidebarLine.TabIndex = 1;
             // 
+            // labelNhomNghiepVu
+            // 
+            labelNhomNghiepVu.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            labelNhomNghiepVu.ForeColor = Color.FromArgb(160, 205, 201);
+            labelNhomNghiepVu.Location = new Point(16, 80);
+            labelNhomNghiepVu.Name = "labelNhomNghiepVu";
+            labelNhomNghiepVu.Size = new Size(170, 18);
+            labelNhomNghiepVu.TabIndex = 3;
+            labelNhomNghiepVu.Text = "NGHIỆP VỤ";
+            labelNhomNghiepVu.TextAlign = ContentAlignment.MiddleLeft;
+            // 
             // buttonPhieuXuatVien
             // 
             buttonPhieuXuatVien.BackColor = Color.Transparent;
@@ -175,7 +188,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonPhieuXuatVien.FlatStyle = FlatStyle.Flat;
             buttonPhieuXuatVien.Font = new Font("Segoe UI", 10F);
             buttonPhieuXuatVien.ForeColor = Color.White;
-            buttonPhieuXuatVien.Location = new Point(0, 90);
+            buttonPhieuXuatVien.Location = new Point(0, 98);
             buttonPhieuXuatVien.Name = "buttonPhieuXuatVien";
             buttonPhieuXuatVien.Padding = new Padding(16, 0, 0, 0);
             buttonPhieuXuatVien.Size = new Size(200, 42);
@@ -227,6 +240,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private Panel panelSidebar;
         private Label labelTenVaiTro;
         private Panel sidebarLine;
+        private Label labelNhomNghiepVu;
         private Button buttonPhieuXuatVien;
         private Panel panelNoiDung;
     }

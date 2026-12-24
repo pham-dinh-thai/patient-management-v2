@@ -261,6 +261,9 @@ CREATE TABLE HoaDonVienPhi (
     BenhNhanTra DECIMAL(18,2) NOT NULL CHECK (BenhNhanTra >= 0),
     DaTamUng DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (DaTamUng >= 0),
     ConNo DECIMAL(18,2) NOT NULL CHECK (ConNo >= 0),
+    SoTienDaThanhToan DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (SoTienDaThanhToan >= 0),
+    TrangThai NVARCHAR(30) NOT NULL DEFAULT N'ChuaThanhToan'
+        CHECK (TrangThai IN (N'ChuaThanhToan', N'ThanhToanMotPhan', N'DaThanhToan')),
     DaThanhToan BIT NOT NULL DEFAULT 0,
     NgayThanhToan DATETIME2 NULL,
     DaHuy BIT NOT NULL DEFAULT 0,

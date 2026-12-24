@@ -35,6 +35,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             TenLoaiDoiTuong = new DataGridViewTextBoxColumn();
             HoTenBacSi = new DataGridViewTextBoxColumn();
             panelButtons = new Panel();
+            buttonInPhieuNhapVien = new Button();
             buttonXoaPhieuNhapVien = new Button();
             buttonThemPhieuNhapVien = new Button();
             panelHeader = new Panel();
@@ -103,6 +104,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             // panelButtons
             // 
             panelButtons.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            panelButtons.Controls.Add(buttonInPhieuNhapVien);
             panelButtons.Controls.Add(buttonXoaPhieuNhapVien);
             panelButtons.Controls.Add(buttonThemPhieuNhapVien);
             panelButtons.Location = new Point(1041, 92);
@@ -129,6 +131,16 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
             buttonThemPhieuNhapVien.Text = "Thêm";
             buttonThemPhieuNhapVien.UseVisualStyleBackColor = true;
             buttonThemPhieuNhapVien.Click += buttonThemPhieuNhapVien_Click;
+            // 
+            // buttonInPhieuNhapVien
+            // 
+            buttonInPhieuNhapVien.Location = new Point(7, 82);
+            buttonInPhieuNhapVien.Name = "buttonInPhieuNhapVien";
+            buttonInPhieuNhapVien.Size = new Size(94, 29);
+            buttonInPhieuNhapVien.TabIndex = 3;
+            buttonInPhieuNhapVien.Text = "In phiếu";
+            buttonInPhieuNhapVien.UseVisualStyleBackColor = true;
+            buttonInPhieuNhapVien.Click += buttonInPhieuNhapVien_Click;
             // 
             // panelHeader
             // 
@@ -208,6 +220,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien
         private DataGridViewTextBoxColumn TenLoaiDoiTuong;
         private DataGridViewTextBoxColumn HoTenBacSi;
         private Panel panelButtons;
+        private Button buttonInPhieuNhapVien;
         private Button buttonXoaPhieuNhapVien;
         private Button buttonThemPhieuNhapVien;
         private Panel panelHeader;

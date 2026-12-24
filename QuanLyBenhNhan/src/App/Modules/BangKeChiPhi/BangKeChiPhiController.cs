@@ -1,8 +1,7 @@
 ﻿using QuanLyBenhNhan.App.Common;
 using QuanLyBenhNhan.src.App.Modules.BangKeChiPhi.Dtos;
-using System;
+using QuanLyBenhNhan.src.App.Modules.DotDieuTri;
 using System.Collections.Generic;
-using System.Text;
 
 namespace QuanLyBenhNhan.src.App.Modules.BangKeChiPhi
 {
@@ -15,6 +14,24 @@ namespace QuanLyBenhNhan.src.App.Modules.BangKeChiPhi
             _bangKeChiPhiService = bangKeChiPhiService;
         }
 
+        public List<BangKeChiPhiModel> GetAll(int? maDotDieuTri = null)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            return _bangKeChiPhiService.GetAll(maDotDieuTri);
+        }
+
+        public BangKeChiPhiModel? GetById(int maBangKe)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            return _bangKeChiPhiService.GetById(maBangKe);
+        }
+
+        public List<DotDieuTriModel> GetDanhSachDotCoTheLapBangKe()
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            return _bangKeChiPhiService.GetDanhSachDotCoTheLapBangKe();
+        }
+
         public void Create(CreateBangKeChiPhiDto dto)
         {
             GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
@@ -25,6 +42,30 @@ namespace QuanLyBenhNhan.src.App.Modules.BangKeChiPhi
         {
             GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
             _bangKeChiPhiService.AddChiTiet(dto);
+        }
+
+        public void UpdateChiTiet(int maBangKe, UpdateChiTietBangKeDto dto)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            _bangKeChiPhiService.UpdateChiTiet(maBangKe, dto);
+        }
+
+        public void DeleteChiTiet(DeleteChiTietBangKeDto dto)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            _bangKeChiPhiService.DeleteChiTiet(dto);
+        }
+
+        public void Chot(int maBangKe)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            _bangKeChiPhiService.Chot(maBangKe);
+        }
+
+        public void Delete(DeleteBangKeChiPhiDto dto)
+        {
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            _bangKeChiPhiService.Delete(dto);
         }
     }
 }

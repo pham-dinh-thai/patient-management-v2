@@ -17,6 +17,23 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         {
             InitializeComponent();
             labelXinChao.Text = $"Xin chào, {LoginSession.Current.HoTenNguoiDung}";
+            labelVaiTro.Text = Role.NhanVienTiepNhan.LayTenHienThi();
+            labelTenVaiTro.Text = Role.NhanVienTiepNhan.LayTenHienThi();
+            ApDungQuyenMenu();
+        }
+
+        private void ApDungQuyenMenu()
+        {
+            Role vaiTro = (Role)LoginSession.Current.MaVaiTro;
+            bool coQuyen = vaiTro == Role.NhanVienTiepNhan || vaiTro == Role.QuanTri;
+            labelXinChao.Visible = LoginSession.Current.MaNguoiDung > 0;
+            buttonDangXuat.Visible = LoginSession.Current.MaNguoiDung > 0;
+
+            buttonQuanLyBenhNhan.Visible = coQuyen;
+            buttonTiepNhanBenhNhan.Visible = coQuyen;
+            buttonQuanLyDotDieuTri.Visible = coQuyen;
+            buttonTinhTrangGiuong.Visible = coQuyen;
+            buttonLichSuPhanGiuong.Visible = coQuyen;
         }
 
         private void buttonQuanLyBenhNhan_Click(object? sender, EventArgs e)

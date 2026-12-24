@@ -1,6 +1,7 @@
 
 
 using QuanLyBenhNhan.App.Common;
+using QuanLyBenhNhan.Winforms.Common;
 using QuanLyBenhNhan.Winforms.Modules.TrangChu;
 using QuanLyBenhNhan.Winforms.Modules.XacThucNguoiDung;
 
@@ -17,6 +18,7 @@ namespace QuanLyBenhNhan
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+            Application.AddMessageFilter(new FormShortcutMessageFilter());
 
             using (var login = new DangNhapForm())
             {

@@ -10,6 +10,9 @@ using QuanLyBenhNhan.Winforms.Modules.DichVu;
 using QuanLyBenhNhan.Winforms.Modules.LoaiDoiTuongThanhToan;
 using QuanLyBenhNhan.Winforms.Modules.BenhNhan;
 using QuanLyBenhNhan.Winforms.Modules.PhieuNhapVien;
+using QuanLyBenhNhan.Winforms.Modules.BangKeChiPhi;
+using QuanLyBenhNhan.Winforms.Modules.BaoCaoThongKe;
+using QuanLyBenhNhan.Winforms.Modules.HoaDonVienPhi;
 using System;
 using System.Linq;
 using System.Windows.Forms;
@@ -22,6 +25,30 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         {
             InitializeComponent();
             labelXinChao.Text = $"Xin chào, {LoginSession.Current.HoTenNguoiDung}";
+            labelVaiTro.Text = Role.QuanTri.LayTenHienThi();
+            labelTenVaiTro.Text = Role.QuanTri.LayTenHienThi();
+            ApDungQuyenMenu();
+        }
+
+        private void ApDungQuyenMenu()
+        {
+            bool coQuyen = (Role)LoginSession.Current.MaVaiTro == Role.QuanTri;
+            labelXinChao.Visible = LoginSession.Current.MaNguoiDung > 0;
+            buttonDangXuat.Visible = LoginSession.Current.MaNguoiDung > 0;
+
+            buttonQuanLyNguoiDung.Visible = coQuyen;
+            buttonQuanLyVaiTro.Visible = coQuyen;
+            buttonQuanLyNhatKyHoatDong.Visible = coQuyen;
+            buttonQuanLyKhoa.Visible = coQuyen;
+            buttonQuanLyPhong.Visible = coQuyen;
+            buttonQuanLyGiuong.Visible = coQuyen;
+            buttonQuanLyDichVu.Visible = coQuyen;
+            buttonQuanLyLoaiDoiTuongThanhToan.Visible = coQuyen;
+            buttonQuanLyBenhNhan.Visible = coQuyen;
+            buttonQuanLyPhieuNhapVien.Visible = coQuyen;
+            buttonQuanLyBangKe.Visible = coQuyen;
+            buttonQuanLyHoaDon.Visible = coQuyen;
+            buttonBaoCaoThongKe.Visible = coQuyen;
         }
 
         private void buttonQuanLyNguoiDung_Click(object? sender, EventArgs e) => MoTrang(new QuanLyNguoiDungUserControl());
@@ -84,6 +111,21 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private void buttonQuanLyPhieuNhapVien_Click(object sender, EventArgs e)
         {
             MoTrang(new QuanLyPhieuNhapVienUserControl());
+        }
+
+        private void buttonQuanLyBangKe_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyBangKeUserControl());
+        }
+
+        private void buttonQuanLyHoaDon_Click(object sender, EventArgs e)
+        {
+            MoTrang(new QuanLyHoaDonUserControl());
+        }
+
+        private void buttonBaoCaoThongKe_Click(object sender, EventArgs e)
+        {
+            MoTrang(new BaoCaoUserControl());
         }
     }
 }

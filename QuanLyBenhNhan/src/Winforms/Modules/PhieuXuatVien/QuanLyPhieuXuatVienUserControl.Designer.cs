@@ -39,6 +39,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
             HoTenBacSi = new DataGridViewTextBoxColumn();
             DaHuy = new DataGridViewTextBoxColumn();
             panelButtons = new Panel();
+            buttonInPhieuXuatVien = new Button();
             buttonXoaPhieuXuatVien = new Button();
             buttonXemPhieuXuatVien = new Button();
             buttonThemPhieuXuatVien = new Button();
@@ -138,6 +139,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
             // panelButtons
             // 
             panelButtons.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            panelButtons.Controls.Add(buttonInPhieuXuatVien);
             panelButtons.Controls.Add(buttonXoaPhieuXuatVien);
             panelButtons.Controls.Add(buttonXemPhieuXuatVien);
             panelButtons.Controls.Add(buttonThemPhieuXuatVien);
@@ -175,6 +177,16 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
             buttonThemPhieuXuatVien.Text = "Thêm";
             buttonThemPhieuXuatVien.UseVisualStyleBackColor = true;
             buttonThemPhieuXuatVien.Click += buttonThemPhieuXuatVien_Click;
+            // 
+            // buttonInPhieuXuatVien
+            // 
+            buttonInPhieuXuatVien.Location = new Point(7, 127);
+            buttonInPhieuXuatVien.Name = "buttonInPhieuXuatVien";
+            buttonInPhieuXuatVien.Size = new Size(94, 29);
+            buttonInPhieuXuatVien.TabIndex = 4;
+            buttonInPhieuXuatVien.Text = "In phiếu";
+            buttonInPhieuXuatVien.UseVisualStyleBackColor = true;
+            buttonInPhieuXuatVien.Click += buttonInPhieuXuatVien_Click;
             // 
             // panelHeader
             // 
@@ -258,6 +270,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
         private DataGridViewTextBoxColumn HoTenBacSi;
         private DataGridViewTextBoxColumn DaHuy;
         private Panel panelButtons;
+        private Button buttonInPhieuXuatVien;
         private Button buttonXoaPhieuXuatVien;
         private Button buttonXemPhieuXuatVien;
         private Button buttonThemPhieuXuatVien;

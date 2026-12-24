@@ -102,10 +102,29 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
         {
             using SqlCommand sqlCommand = new SqlCommand(
                 """
-                SELECT MaPhieuNhapVien, MaBenhNhan, MaLoaiDoiTuongThanhToan, MaBacSi,
-                       LyDoNhapVien, ChanDoanSoBo, GhiChu, DaHuy, LyDoHuy
-                FROM PhieuNhapVien
-                WHERE MaPhieuNhapVien = @MaPhieuNhapVien
+                SELECT PN.MaPhieuNhapVien, PN.NgayNhapVien,
+                       PN.LyDoNhapVien, PN.ChanDoanSoBo, PN.GhiChu,
+                       PN.DaHuy, PN.DaHuyVaoThoiDiem, PN.LyDoHuy, PN.NgayTao, PN.NgaySua,
+                       BN.MaBenhNhan, BN.HoTen, BN.NgaySinh, BN.GioiTinh, BN.SoCCCD,
+                       BN.SoBHYT, BN.DiaChi, BN.SoDienThoai,
+                       L.MaLoai, L.TenLoai, L.TyLeHuong, L.LaBHYT,
+                       ND.MaNguoiDung, ND.HoTenNguoiDung,
+                       K.TenKhoa, P.TenPhong, G.TenGiuong
+                FROM PhieuNhapVien PN
+                INNER JOIN BenhNhan BN ON BN.MaBenhNhan = PN.MaBenhNhan
+                INNER JOIN LoaiDoiTuongThanhToan L ON L.MaLoai = PN.MaLoaiDoiTuongThanhToan
+                INNER JOIN NguoiDung ND ON ND.MaNguoiDung = PN.MaBacSi
+                OUTER APPLY (
+                    SELECT TOP (1) PG.MaGiuong
+                    FROM DotDieuTri D
+                    INNER JOIN PhanGiuong PG ON PG.MaDotDieuTri = D.MaDotDieuTri AND PG.DaXoa = 0
+                    WHERE D.MaPhieuNhap = PN.MaPhieuNhapVien AND D.DaXoa = 0
+                    ORDER BY PG.NgayBatDau DESC, PG.MaPhanGiuong DESC
+                ) PGH
+                LEFT JOIN Giuong G ON G.MaGiuong = PGH.MaGiuong
+                LEFT JOIN Phong P ON P.MaPhong = G.MaPhong
+                LEFT JOIN Khoa K ON K.MaKhoa = P.MaKhoa
+                WHERE PN.MaPhieuNhapVien = @MaPhieuNhapVien
                 """,
                 uow.Connection,
                 uow.Transaction
@@ -120,32 +139,56 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
                 return null;
             }
 
-            bool daHuy = reader.GetBoolean(reader.GetOrdinal("DaHuy"));
-
             return new PhieuNhapVienModel
             {
                 MaPhieuNhapVien = reader.GetInt32(reader.GetOrdinal("MaPhieuNhapVien")),
+                NgayNhapVien = reader.GetDateTime(reader.GetOrdinal("NgayNhapVien")),
                 BenhNhan = new BenhNhanModel
                 {
-                    MaBenhNhan = reader.GetInt32(reader.GetOrdinal("MaBenhNhan"))
+                    MaBenhNhan = reader.GetInt32(reader.GetOrdinal("MaBenhNhan")),
+                    HoTen = reader.GetString(reader.GetOrdinal("HoTen")),
+                    NgaySinh = reader.IsDBNull(reader.GetOrdinal("NgaySinh"))
+                        ? null : reader.GetDateTime(reader.GetOrdinal("NgaySinh")),
+                    GioiTinh = reader.IsDBNull(reader.GetOrdinal("GioiTinh"))
+                        ? null : reader.GetString(reader.GetOrdinal("GioiTinh")),
+                    SoCCCD = reader.GetString(reader.GetOrdinal("SoCCCD")),
+                    SoBHYT = reader.IsDBNull(reader.GetOrdinal("SoBHYT"))
+                        ? null : reader.GetString(reader.GetOrdinal("SoBHYT")),
+                    DiaChi = reader.IsDBNull(reader.GetOrdinal("DiaChi"))
+                        ? null : reader.GetString(reader.GetOrdinal("DiaChi")),
+                    SoDienThoai = reader.IsDBNull(reader.GetOrdinal("SoDienThoai"))
+                        ? null : reader.GetString(reader.GetOrdinal("SoDienThoai"))
                 },
                 LoaiDoiTuongThanhToan = new LoaiDoiTuongThanhToanModel
                 {
-                    MaLoai = reader.GetInt32(reader.GetOrdinal("MaLoaiDoiTuongThanhToan"))
+                    MaLoai = reader.GetInt32(reader.GetOrdinal("MaLoai")),
+                    TenLoai = reader.GetString(reader.GetOrdinal("TenLoai")),
+                    TyLeHuong = reader.GetDecimal(reader.GetOrdinal("TyLeHuong")),
+                    LaBHYT = reader.GetBoolean(reader.GetOrdinal("LaBHYT"))
                 },
                 BacSi = new NguoiDungModel
                 {
-                    MaNguoiDung = reader.GetInt32(reader.GetOrdinal("MaBacSi"))
+                    MaNguoiDung = reader.GetInt32(reader.GetOrdinal("MaNguoiDung")),
+                    HoTenNguoiDung = reader.GetString(reader.GetOrdinal("HoTenNguoiDung"))
                 },
                 LyDoNhapVien = reader.GetString(reader.GetOrdinal("LyDoNhapVien")),
                 ChanDoanSoBo = reader.GetString(reader.GetOrdinal("ChanDoanSoBo")),
                 GhiChu = reader.IsDBNull(reader.GetOrdinal("GhiChu"))
-                    ? null
-                    : reader.GetString(reader.GetOrdinal("GhiChu")),
-                DaHuy = daHuy,
+                    ? null : reader.GetString(reader.GetOrdinal("GhiChu")),
+                DaHuy = reader.GetBoolean(reader.GetOrdinal("DaHuy")),
+                DaHuyVaoThoiDiem = reader.IsDBNull(reader.GetOrdinal("DaHuyVaoThoiDiem"))
+                    ? null : reader.GetDateTime(reader.GetOrdinal("DaHuyVaoThoiDiem")),
                 LyDoHuy = reader.IsDBNull(reader.GetOrdinal("LyDoHuy"))
-                    ? null
-                    : reader.GetString(reader.GetOrdinal("LyDoHuy"))
+                    ? null : reader.GetString(reader.GetOrdinal("LyDoHuy")),
+                NgayTao = reader.GetDateTime(reader.GetOrdinal("NgayTao")),
+                NgaySua = reader.IsDBNull(reader.GetOrdinal("NgaySua"))
+                    ? null : reader.GetDateTime(reader.GetOrdinal("NgaySua")),
+                TenKhoa = reader.IsDBNull(reader.GetOrdinal("TenKhoa"))
+                    ? null : reader.GetString(reader.GetOrdinal("TenKhoa")),
+                TenPhong = reader.IsDBNull(reader.GetOrdinal("TenPhong"))
+                    ? null : reader.GetString(reader.GetOrdinal("TenPhong")),
+                TenGiuong = reader.IsDBNull(reader.GetOrdinal("TenGiuong"))
+                    ? null : reader.GetString(reader.GetOrdinal("TenGiuong"))
             };
         }
 

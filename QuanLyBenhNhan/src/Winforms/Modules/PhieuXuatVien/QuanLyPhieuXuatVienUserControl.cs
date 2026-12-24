@@ -1,6 +1,8 @@
 using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.src.App.Modules.PhieuXuatVien;
+using QuanLyBenhNhan.Winforms.Common;
 using QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien.ReadModels;
+using QuanLyBenhNhan.Winforms.Reports;
 using System;
 using System.Linq;
 using System.Windows.Forms;
@@ -30,6 +32,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
             dataGridViewPhieuXuatVien.DefaultCellStyle.NullValue = "null";
             dataGridViewPhieuXuatVien.AllowUserToAddRows = false;
             dataGridViewPhieuXuatVien.DataError += (_, e) => e.ThrowException = false;
+            _ = new GridEmptyState(dataGridViewPhieuXuatVien, "Chưa có phiếu xuất viện phù hợp.");
         }
 
         protected override void OnLoad(EventArgs e)
@@ -46,6 +49,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
         {
             try
             {
+                UseWaitCursor = true;
                 dataGridViewPhieuXuatVien.DataSource = _phieuXuatVienController.GetAll(tuKhoa)
                     .Select(x => x.ToQuanLyPhieuXuatVienReadModel())
                     .ToList();
@@ -53,6 +57,10 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
             catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "Không tải được danh sách phiếu xuất viện");
+            }
+            finally
+            {
+                UseWaitCursor = false;
             }
         }
 
@@ -64,6 +72,23 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuXuatVien
         private void buttonTimKiem_Click(object sender, EventArgs e)
         {
             TaiLaiDanhSach();
+        }
+
+        private void buttonInPhieuXuatVien_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewPhieuXuatVien.CurrentRow?.DataBoundItem is not QuanLyPhieuXuatVienReadModel phieu
+                || phieu.MaPhieuXuatVien is null or <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn phiếu xuất viện cần in", "Thông báo");
+                return;
+            }
+
+            using var form = new ReportViewerForm(new ReportRequest
+            {
+                MaBaoCao = ReportCatalog.PhieuXuatVien,
+                MaChungTu = phieu.MaPhieuXuatVien
+            });
+            form.ShowDialog(this);
         }
 
         private void buttonThemPhieuXuatVien_Click(object sender, EventArgs e)

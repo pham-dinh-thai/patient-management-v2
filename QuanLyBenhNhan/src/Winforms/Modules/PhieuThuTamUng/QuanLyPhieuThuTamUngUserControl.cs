@@ -1,7 +1,9 @@
 using Microsoft.Data.SqlClient;
 using QuanLyBenhNhan.src.App.Modules.PhieuThuTamUng;
 using QuanLyBenhNhan.src.App.Modules.PhieuThuTamUng.Dtos;
+using QuanLyBenhNhan.Winforms.Common;
 using QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng.ReadModels;
+using QuanLyBenhNhan.Winforms.Reports;
 using System;
 using System.Linq;
 using System.Windows.Forms;
@@ -34,6 +36,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
             dataGridViewPhieuThuTamUng.DefaultCellStyle.NullValue = "null";
             dataGridViewPhieuThuTamUng.AllowUserToAddRows = false;
             dataGridViewPhieuThuTamUng.DataError += (_, e) => e.ThrowException = false;
+            _ = new GridEmptyState(dataGridViewPhieuThuTamUng, "Chưa có phiếu thu tạm ứng phù hợp.");
         }
 
         protected override void OnLoad(EventArgs e)
@@ -50,6 +53,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
         {
             try
             {
+                UseWaitCursor = true;
                 dataGridViewPhieuThuTamUng.DataSource = _phieuThuTamUngController.GetAll(tuKhoa)
                     .Select(x => x.ToQuanLyPhieuThuTamUngReadModel())
                     .ToList();
@@ -62,6 +66,10 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
             {
                 MessageBox.Show(ex.Message, "Không tải được danh sách phiếu thu tạm ứng");
             }
+            finally
+            {
+                UseWaitCursor = false;
+            }
         }
 
         private void TaiLaiDanhSach()
@@ -72,6 +80,23 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
         private void buttonTimKiem_Click(object sender, EventArgs e)
         {
             TaiLaiDanhSach();
+        }
+
+        private void buttonInPhieuThu_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewPhieuThuTamUng.CurrentRow?.DataBoundItem is not QuanLyPhieuThuTamUngReadModel phieu
+                || phieu.MaPhieuThu is null or <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn phiếu thu tạm ứng cần in", "Thông báo");
+                return;
+            }
+
+            using var form = new ReportViewerForm(new ReportRequest
+            {
+                MaBaoCao = ReportCatalog.PhieuThuTamUng,
+                MaChungTu = phieu.MaPhieuThu
+            });
+            form.ShowDialog(this);
         }
 
         private void textTimKiem_KeyDown(object sender, KeyEventArgs e)

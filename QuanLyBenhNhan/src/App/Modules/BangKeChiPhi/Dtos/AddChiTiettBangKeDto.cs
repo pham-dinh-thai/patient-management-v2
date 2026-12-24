@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.Cryptography.Xml;
-using System.Text;
+﻿using QuanLyBenhNhan.App.Common;
+using System;
 
 namespace QuanLyBenhNhan.src.App.Modules.BangKeChiPhi.Dtos
 {
@@ -27,13 +25,35 @@ namespace QuanLyBenhNhan.src.App.Modules.BangKeChiPhi.Dtos
             decimal? giaTranBHYT = null
         )
         {
+            if (maBangKe <= 0)
+            {
+                throw new ArgumentException("Bảng kê chi phí không hợp lệ");
+            }
+            StringValidator.NotNullOrEmpty(tenKhoanMuc);
+            if (string.IsNullOrWhiteSpace(tenKhoanMuc))
+            {
+                throw new ArgumentException("Tên khoản mục không được bỏ trống");
+            }
+            if (soLuong <= 0)
+            {
+                throw new ArgumentException("Số lượng phải lớn hơn 0");
+            }
+            if (donGia < 0)
+            {
+                throw new ArgumentException("Đơn giá không được âm");
+            }
+            if (giaTranBHYT.HasValue && giaTranBHYT < 0)
+            {
+                throw new ArgumentException("Giá trần BHYT không được âm");
+            }
+
             MaBangKe = maBangKe;
-            TenKhoanMuc = tenKhoanMuc;
+            MaDichVu = maDichVu is > 0 ? maDichVu : null;
+            TenKhoanMuc = tenKhoanMuc.Trim();
+            DonViTinh = string.IsNullOrWhiteSpace(donViTinh) ? null : donViTinh.Trim();
             SoLuong = soLuong;
             DonGia = donGia;
             TrongPhamViBHYT = trongPhamViBHYT;
-            MaDichVu = maDichVu;
-            DonViTinh = donViTinh;
             GiaTranBHYT = giaTranBHYT;
         }
     }

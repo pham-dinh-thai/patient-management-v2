@@ -1,4 +1,5 @@
 using QuanLyBenhNhan.src.App.Modules.BenhNhan;
+using QuanLyBenhNhan.Winforms.Common;
 using QuanLyBenhNhan.Winforms.Modules.BenhNhan.ReadModels;
 using System.Linq;
 using System;
@@ -28,6 +29,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.BenhNhan
             dataGridViewBenhNhan.DefaultCellStyle.NullValue = "null";
             dataGridViewBenhNhan.AllowUserToAddRows = false;
             dataGridViewBenhNhan.DataError += (_, e) => e.ThrowException = false;
+            _ = new GridEmptyState(dataGridViewBenhNhan, "Không tìm thấy bệnh nhân phù hợp.");
         }
 
         protected override void OnLoad(EventArgs e)
@@ -44,11 +46,16 @@ namespace QuanLyBenhNhan.Winforms.Modules.BenhNhan
         {
             try
             {
+                UseWaitCursor = true;
                 dataGridViewBenhNhan.DataSource = _benhNhanController.GetAll(tuKhoa).Select(x => x.ToQuanLyBenhNhanReadModel()).ToList();
             }
             catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "Không tải được danh sách");
+            }
+            finally
+            {
+                UseWaitCursor = false;
             }
         }
 

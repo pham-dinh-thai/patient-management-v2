@@ -38,6 +38,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             panelSidebar = new Panel();
             labelTenVaiTro = new Label();
             sidebarLine = new Panel();
+            labelNhomNghiepVu = new Label();
             buttonQuanLyBenhNhan = new Button();
             buttonTiepNhanBenhNhan = new Button();
             buttonQuanLyDotDieuTri = new Button();
@@ -143,6 +144,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             panelSidebar.BackColor = Color.FromArgb(19, 78, 74);
             panelSidebar.Controls.Add(labelTenVaiTro);
             panelSidebar.Controls.Add(sidebarLine);
+            panelSidebar.Controls.Add(labelNhomNghiepVu);
             panelSidebar.Controls.Add(buttonLichSuPhanGiuong);
             panelSidebar.Controls.Add(buttonTinhTrangGiuong);
             panelSidebar.Controls.Add(buttonQuanLyDotDieuTri);
@@ -173,6 +175,17 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             sidebarLine.Size = new Size(168, 1);
             sidebarLine.TabIndex = 1;
             // 
+            // labelNhomNghiepVu
+            // 
+            labelNhomNghiepVu.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            labelNhomNghiepVu.ForeColor = Color.FromArgb(160, 205, 201);
+            labelNhomNghiepVu.Location = new Point(16, 80);
+            labelNhomNghiepVu.Name = "labelNhomNghiepVu";
+            labelNhomNghiepVu.Size = new Size(170, 18);
+            labelNhomNghiepVu.TabIndex = 6;
+            labelNhomNghiepVu.Text = "NGHIỆP VỤ";
+            labelNhomNghiepVu.TextAlign = ContentAlignment.MiddleLeft;
+            // 
             // buttonQuanLyBenhNhan
             // 
             buttonQuanLyBenhNhan.BackColor = Color.Transparent;
@@ -183,7 +196,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonQuanLyBenhNhan.FlatStyle = FlatStyle.Flat;
             buttonQuanLyBenhNhan.Font = new Font("Segoe UI", 10F);
             buttonQuanLyBenhNhan.ForeColor = Color.White;
-            buttonQuanLyBenhNhan.Location = new Point(0, 90);
+            buttonQuanLyBenhNhan.Location = new Point(0, 98);
             buttonQuanLyBenhNhan.Name = "buttonQuanLyBenhNhan";
             buttonQuanLyBenhNhan.Padding = new Padding(16, 0, 0, 0);
             buttonQuanLyBenhNhan.Size = new Size(200, 42);
@@ -203,7 +216,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonTiepNhanBenhNhan.FlatStyle = FlatStyle.Flat;
             buttonTiepNhanBenhNhan.Font = new Font("Segoe UI", 10F);
             buttonTiepNhanBenhNhan.ForeColor = Color.White;
-            buttonTiepNhanBenhNhan.Location = new Point(0, 138);
+            buttonTiepNhanBenhNhan.Location = new Point(0, 146);
             buttonTiepNhanBenhNhan.Name = "buttonTiepNhanBenhNhan";
             buttonTiepNhanBenhNhan.Padding = new Padding(16, 0, 0, 0);
             buttonTiepNhanBenhNhan.Size = new Size(200, 42);
@@ -223,7 +236,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonQuanLyDotDieuTri.FlatStyle = FlatStyle.Flat;
             buttonQuanLyDotDieuTri.Font = new Font("Segoe UI", 10F);
             buttonQuanLyDotDieuTri.ForeColor = Color.White;
-            buttonQuanLyDotDieuTri.Location = new Point(0, 186);
+            buttonQuanLyDotDieuTri.Location = new Point(0, 194);
             buttonQuanLyDotDieuTri.Name = "buttonQuanLyDotDieuTri";
             buttonQuanLyDotDieuTri.Padding = new Padding(16, 0, 0, 0);
             buttonQuanLyDotDieuTri.Size = new Size(200, 42);
@@ -243,7 +256,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonTinhTrangGiuong.FlatStyle = FlatStyle.Flat;
             buttonTinhTrangGiuong.Font = new Font("Segoe UI", 10F);
             buttonTinhTrangGiuong.ForeColor = Color.White;
-            buttonTinhTrangGiuong.Location = new Point(0, 234);
+            buttonTinhTrangGiuong.Location = new Point(0, 242);
             buttonTinhTrangGiuong.Name = "buttonTinhTrangGiuong";
             buttonTinhTrangGiuong.Padding = new Padding(16, 0, 0, 0);
             buttonTinhTrangGiuong.Size = new Size(200, 42);
@@ -263,7 +276,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
             buttonLichSuPhanGiuong.FlatStyle = FlatStyle.Flat;
             buttonLichSuPhanGiuong.Font = new Font("Segoe UI", 10F);
             buttonLichSuPhanGiuong.ForeColor = Color.White;
-            buttonLichSuPhanGiuong.Location = new Point(0, 282);
+            buttonLichSuPhanGiuong.Location = new Point(0, 290);
             buttonLichSuPhanGiuong.Name = "buttonLichSuPhanGiuong";
             buttonLichSuPhanGiuong.Padding = new Padding(16, 0, 0, 0);
             buttonLichSuPhanGiuong.Size = new Size(200, 42);
@@ -315,6 +328,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.TrangChu
         private Panel panelSidebar;
         private Label labelTenVaiTro;
         private Panel sidebarLine;
+        private Label labelNhomNghiepVu;
         private Button buttonQuanLyBenhNhan;
         private Button buttonTiepNhanBenhNhan;
         private Button buttonQuanLyDotDieuTri;

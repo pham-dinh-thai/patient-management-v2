@@ -15,7 +15,7 @@ namespace QuanLyBenhNhan.src.App.Modules.Khoa
 
         public List<KhoaModel> GetAll(string? tuKhoa = null)
         {
-            GuardChecker.RequireRoles(Role.QuanTri);
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
 
             return _khoaService.GetAll(tuKhoa);
         }

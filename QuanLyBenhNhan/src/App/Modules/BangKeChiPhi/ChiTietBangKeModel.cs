@@ -1,16 +1,14 @@
 ﻿using QuanLyBenhNhan.src.App.Modules.DichVu;
 using System;
-using System.Collections.Generic;
-using System.Security.Cryptography.Xml;
-using System.Text;
 
 namespace QuanLyBenhNhan.src.App.Modules.BangKeChiPhi
 {
     internal class ChiTietBangKeModel
     {
         public int? MaChiTiet { get; set; }
-        public BangKeChiPhiModel? BangKe { get; set; }
-        public DichVuModel? MaDichVu { get; set; }
+        public int? MaBangKe { get; set; }
+        public int? MaDichVu { get; set; }
+        public DichVuModel? DichVu { get; set; }
         public string? TenKhoanMuc { get; set; }
         public string? DonViTinh { get; set; }
         public int? SoLuong { get; set; }

@@ -15,7 +15,7 @@ namespace QuanLyBenhNhan.src.App.Modules.DichVu
 
         public List<DichVuModel> GetAll(string? tuKhoa = null)
         {
-            GuardChecker.RequireRoles(Role.QuanTri);
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
 
             return _dichVuService.GetAll(tuKhoa);
         }

@@ -39,6 +39,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
             TrangThai = new DataGridViewTextBoxColumn();
             DaHuy = new DataGridViewTextBoxColumn();
             panelButtons = new Panel();
+            buttonInPhieuThu = new Button();
             buttonHuyPhieuThu = new Button();
             buttonXemPhieuThu = new Button();
             buttonThemPhieuThu = new Button();
@@ -138,6 +139,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
             // panelButtons
             // 
             panelButtons.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            panelButtons.Controls.Add(buttonInPhieuThu);
             panelButtons.Controls.Add(buttonHuyPhieuThu);
             panelButtons.Controls.Add(buttonXemPhieuThu);
             panelButtons.Controls.Add(buttonThemPhieuThu);
@@ -175,6 +177,16 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
             buttonThemPhieuThu.Text = "Thêm";
             buttonThemPhieuThu.UseVisualStyleBackColor = true;
             buttonThemPhieuThu.Click += buttonThemPhieuThu_Click;
+            // 
+            // buttonInPhieuThu
+            // 
+            buttonInPhieuThu.Location = new Point(7, 127);
+            buttonInPhieuThu.Name = "buttonInPhieuThu";
+            buttonInPhieuThu.Size = new Size(94, 29);
+            buttonInPhieuThu.TabIndex = 4;
+            buttonInPhieuThu.Text = "In phiếu";
+            buttonInPhieuThu.UseVisualStyleBackColor = true;
+            buttonInPhieuThu.Click += buttonInPhieuThu_Click;
             // 
             // panelHeader
             // 
@@ -259,6 +271,7 @@ namespace QuanLyBenhNhan.Winforms.Modules.PhieuThuTamUng
         private DataGridViewTextBoxColumn TrangThai;
         private DataGridViewTextBoxColumn DaHuy;
         private Panel panelButtons;
+        private Button buttonInPhieuThu;
         private Button buttonHuyPhieuThu;
         private Button buttonXemPhieuThu;
         private Button buttonThemPhieuThu;

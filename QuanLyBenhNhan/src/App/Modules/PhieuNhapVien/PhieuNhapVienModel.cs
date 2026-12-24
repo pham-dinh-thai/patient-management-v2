@@ -20,5 +20,9 @@ namespace QuanLyBenhNhan.src.App.Modules.PhieuNhapVien
         public string? LyDoHuy { get; set; }
         public DateTime? NgayTao { get; set; }
         public DateTime? NgaySua { get; set; }
+
+        public string? TenKhoa { get; set; }
+        public string? TenPhong { get; set; }
+        public string? TenGiuong { get; set; }
     }
 }
