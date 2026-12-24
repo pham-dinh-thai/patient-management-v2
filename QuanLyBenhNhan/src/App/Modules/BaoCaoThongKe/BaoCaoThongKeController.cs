@@ -14,25 +14,25 @@ namespace QuanLyBenhNhan.src.App.Modules.BaoCaoThongKe
 
         public List<BaoCaoNhapVienItem> GetBaoCaoNhapVien(BaoCaoKhoaFilterDto filter)
         {
-            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan, Role.BanQuanLy);
             return _baoCaoThongKeService.GetBaoCaoNhapVien(filter);
         }
 
         public List<BaoCaoXuatVienItem> GetBaoCaoXuatVien(BaoCaoKhoaFilterDto filter)
         {
-            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan, Role.BanQuanLy);
             return _baoCaoThongKeService.GetBaoCaoXuatVien(filter);
         }
 
         public List<BaoCaoThuVienPhiItem> GetBaoCaoThuVienPhi(BaoCaoThoiGianFilterDto filter)
         {
-            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan, Role.BanQuanLy);
             return _baoCaoThongKeService.GetBaoCaoThuVienPhi(filter);
         }
 
         public List<BaoCaoCongSuatGiuongItem> GetBaoCaoCongSuatGiuong(BaoCaoKhoaFilterDto filter)
         {
-            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan);
+            GuardChecker.RequireRoles(Role.QuanTri, Role.ThuNgan, Role.BanQuanLy);
             return _baoCaoThongKeService.GetBaoCaoCongSuatGiuong(filter);
         }
 

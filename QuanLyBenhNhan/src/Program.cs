@@ -44,6 +44,10 @@ namespace QuanLyBenhNhan
             {
                 Application.Run(new GiaoDienThuNganForm());
             }
+            else if ((Role)LoginSession.Current.MaVaiTro == Role.BanQuanLy)
+            {
+                Application.Run(new GiaoDienBanQuanLyForm());
+            }
             else
             {
                 MessageBox.Show("Vai trò không hợp lệ");

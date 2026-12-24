@@ -8,7 +8,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
--- 1. Vai tro Bac si = 3, Thu ngan = 4 (khop Role trong App/Common/Role.cs)
+-- 1. Vai tro Bac si = 3, Thu ngan = 4, Ban quan ly = 5 (khop Role trong App/Common/Role.cs)
 IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 3 OR TenVaiTro = N'Bác sĩ')
 BEGIN
     SET IDENTITY_INSERT VaiTro ON;
@@ -21,9 +21,15 @@ BEGIN
     INSERT INTO VaiTro (MaVaiTro, TenVaiTro) VALUES (4, N'Thu ngân');
     SET IDENTITY_INSERT VaiTro OFF;
 END;
+IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 5 OR TenVaiTro = N'Ban quản lý')
+BEGIN
+    SET IDENTITY_INSERT VaiTro ON;
+    INSERT INTO VaiTro (MaVaiTro, TenVaiTro) VALUES (5, N'Ban quản lý');
+    SET IDENTITY_INSERT VaiTro OFF;
+END;
 GO
 
--- 2. Mot tai khoan nhan vien tiep nhan va thu ngan de test phan quyen
+-- 2. Tai khoan nhan vien tiep nhan, thu ngan va ban quan ly de test phan quyen
 IF NOT EXISTS (SELECT 1 FROM NguoiDung WHERE TenDangNhap = 'nv.tiepnhan')
 BEGIN
     INSERT INTO NguoiDung (HoTenNguoiDung, TenDangNhap, MatKhau, Email, DoiMatKhauLanDauSauKhiDangNhap, MaVaiTro)
@@ -37,6 +43,13 @@ BEGIN
     VALUES (N'Trần Thị Thu Ngân', 'tn.thungan',
             '$2a$11$jqbtlhEbLt5A44ialCd9IubmijGCoy84WuFW1XgStOVDeF2MvEJ1S',
             'tn.thungan@benhvien.vn', 0, 4);
+END;
+IF NOT EXISTS (SELECT 1 FROM NguoiDung WHERE TenDangNhap = 'bql.banquanly')
+BEGIN
+    INSERT INTO NguoiDung (HoTenNguoiDung, TenDangNhap, MatKhau, Email, DoiMatKhauLanDauSauKhiDangNhap, MaVaiTro)
+    VALUES (N'Lê Văn Quản Lý', 'bql.banquanly',
+            '$2a$11$jqbtlhEbLt5A44ialCd9IubmijGCoy84WuFW1XgStOVDeF2MvEJ1S',
+            'bql.banquanly@benhvien.vn', 0, 5);
 END;
 GO
 
@@ -221,7 +234,7 @@ WHERE TrangThai = N'Đang dùng';
 GO
 
 -- 14. Bo sung du lieu mau de moi danh muc/nghiep vu co du lieu demo (chay lai an toan)
--- Vai tro co dinh theo Role: QuanTri=1, NhanVienTiepNhan=2, BacSi=3, ThuNgan=4.
+-- Vai tro co dinh theo Role: QuanTri=1, NhanVienTiepNhan=2, BacSi=3, ThuNgan=4, BanQuanLy=5.
 IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE MaVaiTro = 1 OR TenVaiTro = N'Quản trị viên')
 BEGIN
     SET IDENTITY_INSERT VaiTro ON;

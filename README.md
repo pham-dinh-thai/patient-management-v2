@@ -1,4 +1,4 @@
-﻿# Quản lý bệnh nhân (WinForms)
+# Quản lý bệnh nhân (WinForms)
 
 Ứng dụng desktop quản lý tiếp nhận, điều trị nội trú, thu viện phí và báo cáo thống kê.
 
@@ -48,7 +48,7 @@ Remove-Item Env:QLBN_RUN_INTEGRATION
 
 ## Tài khoản demo
 
-Tài khoản seed dùng mật khẩu `123456`. Tài khoản seed: `nv.tiepnhan` (Nhân viên tiếp nhận), `tn.thungan` (Thu ngân), `bs.nguyenvan`, `bs.tranthi`, `bs.lehoang` (Bác sĩ). Vai trò Quản trị dùng tài khoản đã cấu hình trong DB môi trường hoặc tạo qua màn hình quản lý người dùng. Hãy đổi mật khẩu sau khi đăng nhập nếu môi trường demo yêu cầu.
+Tài khoản seed dùng mật khẩu `123456`. Tài khoản seed: `nv.tiepnhan` (Nhân viên tiếp nhận), `tn.thungan` (Thu ngân), `bql.banquanly` (Ban quản lý), `bs.nguyenvan`, `bs.tranthi`, `bs.lehoang` (Bác sĩ), `admin.quantri` (Quản trị viên). Hãy đổi mật khẩu sau khi đăng nhập nếu môi trường demo yêu cầu.
 
 ## Kịch bản demo
 

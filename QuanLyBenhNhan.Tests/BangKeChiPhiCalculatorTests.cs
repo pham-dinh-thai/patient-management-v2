@@ -50,6 +50,7 @@ public class RoleExtensionsTests
     [InlineData((int)Role.NhanVienTiepNhan, "NHÂN VIÊN TIẾP NHẬN")]
     [InlineData((int)Role.BacSi, "BÁC SĨ")]
     [InlineData((int)Role.ThuNgan, "THU NGÂN")]
+    [InlineData((int)Role.BanQuanLy, "BAN QUẢN LÝ")]
     public void LayTenHienThi_TheoVaiTro(int maVaiTro, string mongDoi)
     {
         Role role = (Role)maVaiTro;

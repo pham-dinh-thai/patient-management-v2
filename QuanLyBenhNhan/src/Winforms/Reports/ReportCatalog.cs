@@ -50,13 +50,13 @@ namespace QuanLyBenhNhan.Winforms.Reports
             new(HoaDonVienPhi, "Hóa đơn viện phí", "Hóa đơn thanh toán viện phí",
                 Role.QuanTri, Role.ThuNgan),
             new(BaoCaoNhapVien, "Báo cáo nhập viện", "Thống kê lượt nhập viện theo khoa",
-                Role.QuanTri, Role.ThuNgan),
+                Role.QuanTri, Role.ThuNgan, Role.BanQuanLy),
             new(BaoCaoXuatVien, "Báo cáo xuất viện", "Thống kê lượt xuất viện theo khoa/tháng",
-                Role.QuanTri, Role.ThuNgan),
+                Role.QuanTri, Role.ThuNgan, Role.BanQuanLy),
             new(BaoCaoThuVienPhi, "Báo cáo thu viện phí", "Thống kê thu viện phí theo tháng",
-                Role.QuanTri, Role.ThuNgan),
+                Role.QuanTri, Role.ThuNgan, Role.BanQuanLy),
             new(BaoCaoCongSuatGiuong, "Báo cáo công suất giường", "Thống kê ngày-giường và tỷ lệ sử dụng",
-                Role.QuanTri, Role.ThuNgan)
+                Role.QuanTri, Role.ThuNgan, Role.BanQuanLy)
         };
 
         public static IReadOnlyList<ReportDefinition> TatCa => DanhMucMau;

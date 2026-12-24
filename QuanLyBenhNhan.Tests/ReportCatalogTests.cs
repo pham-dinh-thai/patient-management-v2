@@ -49,4 +49,15 @@ public class ReportCatalogTests
         Assert.Contains(Role.QuanTri, phieuNhapVien.VaiTroChoPhep);
         Assert.Contains(Role.NhanVienTiepNhan, phieuNhapVien.VaiTroChoPhep);
     }
+
+    [Theory]
+    [InlineData(ReportCatalog.BaoCaoNhapVien)]
+    [InlineData(ReportCatalog.BaoCaoXuatVien)]
+    [InlineData(ReportCatalog.BaoCaoThuVienPhi)]
+    [InlineData(ReportCatalog.BaoCaoCongSuatGiuong)]
+    public void RoleGrants_BanQuanLyCanPrintAllStatisticalReports(string maBaoCao)
+    {
+        var baoCao = ReportCatalog.Lay(maBaoCao);
+        Assert.Contains(Role.BanQuanLy, baoCao.VaiTroChoPhep);
+    }
 }

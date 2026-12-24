@@ -10,6 +10,7 @@ namespace QuanLyBenhNhan.App.Common
                 Role.NhanVienTiepNhan => "NHÂN VIÊN TIẾP NHẬN",
                 Role.BacSi => "BÁC SĨ",
                 Role.ThuNgan => "THU NGÂN",
+                Role.BanQuanLy => "BAN QUẢN LÝ",
                 _ => "KHÁCH"
             };
         }
